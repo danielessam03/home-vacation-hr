@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.66';
+const APP_VERSION = 'v3.67';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -138,7 +138,7 @@ const T = {
       note: 'Note (optional)', notePh: 'e.g. sent by email at 3 pm', show: 'Show', hide: 'Hide', last: 'Latest', banner: 'You have {n} open task(s)', bannerLate: '{n} late', loadErr: 'The task list is not ready yet.',
       status: { todo: 'To do', doing: 'In progress', done: 'Done', cancelled: 'Cancelled' }, prio: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
       general: 'General tasks', newFile: 'New file', editFile: 'Edit file', fileName: 'File name', fileNamePh: 'e.g. Solymar', fileDesc: 'What this file is about (optional)', fileHint: 'A file holds a series of tasks (e.g. everything to do for Solymar). It reaches 100% when every task is done.', fileNameReq: 'Give the file a name.', fileDeleteQ: 'Delete the file "{name}"? Its tasks move to General tasks.',
-      addTask: 'Add task', taskTitle: 'Task', taskDesc: 'Details (optional)', who: 'Who does it', priority: 'Priority', inFile: 'In file', addHint: 'The person gets a 🔔 notification and sees it in their tasks.', titleReq: 'Write the task.', whoReq: 'Choose who does it.', move: 'Move to file', remove: 'Remove',
+      addTask: 'Add task', taskTitle: 'Task', taskDesc: 'Details (optional)', who: 'Who does it', priority: 'Priority', inFile: 'In file', addHint: 'The person gets a 🔔 notification and sees it in their tasks.', titleReq: 'Write the task.', whoReq: 'Choose who does it.', move: 'Move to file', remove: 'Remove', repeat: '🔁 Repeat every day', repeatHint: 'A fresh copy for the day appears every day for this person, until the task is removed.', daily: 'every day', cancelRepeatQ: 'Remove this task? That also stops its daily repeat.',
       boardHint: 'A task moves To do → In progress → Done: the person taps Start, then Done ✓. Done is final.', doneOf: 'done', completedOn: 'completed on', avgTime: 'Avg. time per task', totalTime: 'Total time', lateDone: 'done late', startedAt: 'started', allDone: 'all done',
       err: { TASK_CLOSED: 'This task is already closed.', NOT_YOUR_TASK: 'This task is not yours.', BAD_STATUS: 'You cannot do that with this task.', TASK_NOT_FOUND: 'Task not found.', NOT_ALLOWED: 'You cannot do that.', FILE_NOT_FOUND: 'File not found.', EMPLOYEE_REQUIRED: 'Choose who does it.', TITLE_REQUIRED: 'Write the task.', NAME_REQUIRED: 'Give the file a name.' } },
     branches: 'Branches', holidays: 'Holidays', workWeek: 'Work week', tax: 'Income tax', insurance: 'Social insurance', company: 'Company',
@@ -412,7 +412,7 @@ const T = {
       note: 'ملاحظة (اختياري)', notePh: 'مثلاً: أُرسلت بالبريد الساعة 3', show: 'عرض', hide: 'إخفاء', last: 'آخرها', banner: 'لديك {n} مهمة مفتوحة', bannerLate: '{n} متأخرة', loadErr: 'قائمة المهام غير جاهزة بعد.',
       status: { todo: 'لم تبدأ', doing: 'جارية', done: 'منجزة', cancelled: 'ملغاة' }, prio: { low: 'منخفضة', normal: 'عادية', high: 'مهمة', urgent: 'عاجلة' },
       general: 'مهام عامة', newFile: 'ملف جديد', editFile: 'تعديل الملف', fileName: 'اسم الملف', fileNamePh: 'مثلاً: Solymar', fileDesc: 'عن ماذا هذا الملف (اختياري)', fileHint: 'الملف يجمع سلسلة مهام (مثلاً كل ما يخص Solymar). يصل إلى 100% عندما تُنجز كل مهامه.', fileNameReq: 'اكتب اسماً للملف.', fileDeleteQ: 'حذف الملف «{name}»؟ ستنتقل مهامه إلى المهام العامة.',
-      addTask: 'إضافة مهمة', taskTitle: 'المهمة', taskDesc: 'التفاصيل (اختياري)', who: 'من ينفذها', priority: 'الأولوية', inFile: 'في ملف', addHint: 'يصل الشخص تنبيه 🔔 ويراها في مهامه.', titleReq: 'اكتب المهمة.', whoReq: 'اختر من ينفذها.', move: 'نقل إلى ملف', remove: 'حذف',
+      addTask: 'إضافة مهمة', taskTitle: 'المهمة', taskDesc: 'التفاصيل (اختياري)', who: 'من ينفذها', priority: 'الأولوية', inFile: 'في ملف', addHint: 'يصل الشخص تنبيه 🔔 ويراها في مهامه.', titleReq: 'اكتب المهمة.', whoReq: 'اختر من ينفذها.', move: 'نقل إلى ملف', remove: 'حذف', repeat: '🔁 تتكرر كل يوم', repeatHint: 'تظهر نسخة جديدة لليوم كل يوم لهذا الشخص، حتى تُحذف المهمة.', daily: 'كل يوم', cancelRepeatQ: 'حذف هذه المهمة؟ هذا يوقف تكرارها اليومي أيضاً.',
       boardHint: 'تنتقل المهمة: لم تبدأ ← جارية ← منجزة. يضغط الشخص «ابدأ» ثم «تم ✓». «تم» نهائية.', doneOf: 'منجزة', completedOn: 'اكتمل في', avgTime: 'متوسط الوقت للمهمة', totalTime: 'إجمالي الوقت', lateDone: 'أُنجزت متأخرة', startedAt: 'بدأت', allDone: 'كل المنجزة',
       err: { TASK_CLOSED: 'هذه المهمة مغلقة بالفعل.', NOT_YOUR_TASK: 'هذه المهمة ليست لك.', BAD_STATUS: 'لا يمكنك فعل ذلك بهذه المهمة.', TASK_NOT_FOUND: 'المهمة غير موجودة.', NOT_ALLOWED: 'لا يمكنك فعل ذلك.', FILE_NOT_FOUND: 'الملف غير موجود.', EMPLOYEE_REQUIRED: 'اختر من ينفذها.', TITLE_REQUIRED: 'اكتب المهمة.', NAME_REQUIRED: 'اكتب اسماً للملف.' } },
     branches: 'الفروع', holidays: 'العطلات الرسمية', workWeek: 'أسبوع العمل', tax: 'ضريبة الدخل', insurance: 'التأمينات الاجتماعية', company: 'بيانات الشركة',
@@ -9278,8 +9278,9 @@ function TasksPage({ me, data, toast }) {
   const [moveFor, setMoveFor] = useState(null);
 
   const load = useCallback(() => {
-    sb.from('hr_tasks').select('*').order('created_at', { ascending: false }).limit(1000)
-      .then(({ data: d, error }) => { setLoadErr(!!error); setRows(d || []); });
+    sb.rpc('hr_tasks_rollover').then(() =>   // creates today's copy of every daily task (idempotent)
+      sb.from('hr_tasks').select('*').order('created_at', { ascending: false }).limit(1000)
+        .then(({ data: d, error }) => { setLoadErr(!!error); setRows(d || []); }));
     sb.rpc('hr_files_overview').then(({ data: d }) => setFiles(d || []));
   }, []);
   useEffect(() => { load(); const tm = setInterval(load, 120000); return () => clearInterval(tm); }, [load]);
@@ -9326,7 +9327,7 @@ function TasksPage({ me, data, toast }) {
     if (!taskForm.title.trim()) return toast(X.titleReq, 'error');
     if (!taskForm.employee_id) return toast(X.whoReq, 'error');
     setBusy(true);
-    const { data: row, error } = await sb.rpc('hr_task_create', { p_task: { ...taskForm, title: taskForm.title.trim(), file_id: taskForm.file_id || null, due_date: taskForm.due_date || null } });
+    const { data: row, error } = await sb.rpc('hr_task_create', { p_task: { ...taskForm, title: taskForm.title.trim(), file_id: taskForm.file_id || null, due_date: taskForm.due_date || null, repeat: taskForm.repeat ? 'daily' : null } });
     setBusy(false);
     if (error) return toast(errText(error), 'error');
     setRows((prev) => [row, ...(prev || [])]);
@@ -9358,6 +9359,7 @@ function TasksPage({ me, data, toast }) {
         <p className={cx('mt-1 text-[11px]', late ? 'font-semibold text-rose-600' : 'text-slate-500')}>
           {r.due_date ? X.dueOn + ' ' + r.due_date + (late ? ' · ' + X.late : r.due_date === today && isOpen ? ' · ' + X.dueToday : '') : X.noDue}
           {['high', 'urgent'].includes(r.priority) ? ' · ' + X.prio[r.priority] : ''}
+          {r.repeat === 'daily' ? ' · 🔁 ' + X.daily : ''}
           {r.created_by_name ? ' · ' + X.from + ' ' + r.created_by_name : ''}
         </p>
         {r.status === 'doing' && r.started_at && <p className="mt-0.5 text-[11px] text-teal-700">▶ {X.startedAt} {fmtDateTime(r.started_at)}</p>}
@@ -9368,7 +9370,7 @@ function TasksPage({ me, data, toast }) {
             {mine && r.status === 'todo' && <Btn size="sm" variant="outline" disabled={busy} onClick={() => setStatus(r, 'doing')}>▶ {X.start}</Btn>}
             {mine && <Btn size="sm" disabled={busy} onClick={() => { setNote(''); setDoneFor(r); }}>{X.done}</Btn>}
             {canCancel && files.length > 0 && <Btn size="sm" variant="ghost" disabled={busy} onClick={() => setMoveFor(r)}>📁 {X.move}</Btn>}
-            {canCancel && <Btn size="sm" variant="ghost" className="text-rose-600" disabled={busy} onClick={() => { if (window.confirm(X.cancelQ)) setStatus(r, 'cancelled'); }}>{X.remove}</Btn>}
+            {canCancel && <Btn size="sm" variant="ghost" className="text-rose-600" disabled={busy} onClick={() => { if (window.confirm(r.repeat === 'daily' ? X.cancelRepeatQ : X.cancelQ)) setStatus(r, 'cancelled'); }}>{X.remove}</Btn>}
           </div>
         )}
       </li>
@@ -9380,7 +9382,7 @@ function TasksPage({ me, data, toast }) {
       {items.length === 0 ? <p className="px-1 py-4 text-center text-xs text-slate-400">—</p> : <ul className="space-y-2">{items.map((r) => <TaskCard key={r.id} r={r} />)}</ul>}
     </div>
   );
-  const openTaskForm = () => setTaskForm({ title: '', description: '', employee_id: myEmployees.length === 1 ? myEmployees[0].id : '', due_date: '', priority: 'normal', file_id: fileId || '' });
+  const openTaskForm = () => setTaskForm({ title: '', description: '', employee_id: myEmployees.length === 1 ? myEmployees[0].id : '', due_date: '', priority: 'normal', file_id: fileId || '', repeat: false });
 
   return (
     <>
@@ -9484,6 +9486,10 @@ function TasksPage({ me, data, toast }) {
               <Field label={X.dueOn}><Input type="date" value={taskForm.due_date} onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })} /></Field>
               <Field label={X.priority}><Select value={taskForm.priority} onChange={(e) => setTaskForm({ ...taskForm, priority: e.target.value })}>{Object.keys(X.prio).map((k) => <option key={k} value={k}>{X.prio[k]}</option>)}</Select></Field>
             </div>
+            <label className="flex items-start gap-2 text-sm text-slate-700">
+              <input type="checkbox" className="mt-1" checked={!!taskForm.repeat} onChange={(e) => setTaskForm({ ...taskForm, repeat: e.target.checked })} />
+              <span><b>{X.repeat}</b><span className="block text-xs text-slate-500">{X.repeatHint}</span></span>
+            </label>
             <Field label={X.inFile}>
               <Select value={taskForm.file_id} onChange={(e) => setTaskForm({ ...taskForm, file_id: e.target.value })}>
                 <option value="">🗂 {X.general}</option>
@@ -9661,8 +9667,8 @@ const HV_TOUR_STEPS = [
     en: ['Start, then Done', 'Tap Start when you begin and Done ✓ when you finish — you can add a short note. Done is final: the task closes and the person who gave it sees it at once. Finished and cancelled tasks are kept under "Done & cancelled".'],
     ar: ['ابدأ ثم تم', 'اضغط «ابدأ» عندما تبدأ و«تم ✓» عندما تنتهي، ويمكنك كتابة ملاحظة قصيرة. «تم» نهائية: تُغلق المهمة ويراها من أعطاها فوراً. وتبقى المهام المنجزة والملغاة في «منجزة وملغاة».'] },
   { c: 'tasks', page: 'tasks', target: 'tasks-scope', roles: ['ceo', 'hr', 'manager'],
-    en: ['Files of tasks', 'A file is a series of tasks for one job (e.g. Solymar): add tasks to it, remove ones no longer needed, and watch it fill up to 100%. The file card shows who worked on it, how many each did, the average time per task and who finished late. CEO, HR and managers create files and add tasks; the person gets a 🔔.'],
-    ar: ['ملفات المهام', 'الملف سلسلة مهام لعمل واحد (مثل Solymar): أضف إليه مهاماً واحذف ما لم يعد مطلوباً وتابعه حتى يصل إلى 100%. بطاقة الملف توضح من عمل عليه وكم مهمة أنجز كل شخص ومتوسط الوقت للمهمة ومن تأخر. المدير التنفيذي والموارد البشرية والمديرون ينشئون الملفات ويضيفون المهام، ويصل الشخص تنبيه 🔔.'] },
+    en: ['Files of tasks', 'A file is a series of tasks for one job (e.g. Solymar): add tasks to it, remove ones no longer needed, and watch it fill up to 100%. The file card shows who worked on it, how many each did, the average time per task and who finished late. CEO, HR and managers create files and add tasks; the person gets a 🔔. Tick "Repeat every day" for a routine (e.g. the daily task-review meeting): a fresh copy appears each day, marked 🔁, until someone removes it.'],
+    ar: ['ملفات المهام', 'الملف سلسلة مهام لعمل واحد (مثل Solymar): أضف إليه مهاماً واحذف ما لم يعد مطلوباً وتابعه حتى يصل إلى 100%. بطاقة الملف توضح من عمل عليه وكم مهمة أنجز كل شخص ومتوسط الوقت للمهمة ومن تأخر. المدير التنفيذي والموارد البشرية والمديرون ينشئون الملفات ويضيفون المهام، ويصل الشخص تنبيه 🔔. علّم «تتكرر كل يوم» للمهام الروتينية (مثل اجتماع مراجعة المهام اليومي): تظهر نسخة جديدة كل يوم بعلامة 🔁 حتى يحذفها أحد.'] },
 
   /* ---------- attendance ---------- */
   { c: 'att', page: 'attendance', target: 'att-tabs',
