@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.68';
+const APP_VERSION = 'v3.69';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -138,7 +138,7 @@ const T = {
       note: 'Note (optional)', notePh: 'e.g. sent by email at 3 pm', show: 'Show', hide: 'Hide', last: 'Latest', banner: 'You have {n} open task(s)', bannerLate: '{n} late', loadErr: 'The task list is not ready yet.',
       status: { todo: 'To do', doing: 'In progress', done: 'Done', cancelled: 'Cancelled' }, prio: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
       general: 'General tasks', newFile: 'New file', editFile: 'Edit file', fileName: 'File name', fileNamePh: 'e.g. Solymar', fileDesc: 'What this file is about (optional)', fileHint: 'A file holds a series of tasks (e.g. everything to do for Solymar). It reaches 100% when every task is done.', fileNameReq: 'Give the file a name.', fileDeleteQ: 'Delete the file "{name}"? Its tasks move to General tasks.',
-      addTask: 'Add task', taskTitle: 'Task', taskDesc: 'Details (optional)', who: 'Who does it', priority: 'Priority', inFile: 'In file', addHint: 'The person gets a 🔔 notification and sees it in their tasks.', titleReq: 'Write the task.', whoReq: 'Choose who does it.', move: 'Move to file', remove: 'Remove', repeat: '🔁 Repeat every day', repeatHint: 'A fresh copy for the day appears every day for this person, until the task is removed.', daily: 'every day', cancelRepeatQ: 'Remove this task? That also stops its daily repeat.',
+      addTask: 'Add task', taskTitle: 'Task', taskDesc: 'Details (optional)', who: 'Who does it', whoMany: 'Who does it (tap one or more — each gets their own copy)', priority: 'Priority', inFile: 'In file', addHint: 'The person gets a 🔔 notification and sees it in their tasks.', titleReq: 'Write the task.', whoReq: 'Choose who does it.', move: 'Move to file', remove: 'Remove', repeat: '🔁 Repeat every day', repeatHint: 'A fresh copy for the day appears every day for this person, until the task is removed.', daily: 'every day', cancelRepeatQ: 'Remove this task? That also stops its daily repeat.',
       boardHint: 'A task moves To do → In progress → Done: the person taps Start, then Done ✓. Done is final.', doneOf: 'done', completedOn: 'completed on', avgTime: 'Avg. time per task', totalTime: 'Total time', lateDone: 'done late', startedAt: 'started', allDone: 'all done',
       err: { TASK_CLOSED: 'This task is already closed.', NOT_YOUR_TASK: 'This task is not yours.', BAD_STATUS: 'You cannot do that with this task.', TASK_NOT_FOUND: 'Task not found.', NOT_ALLOWED: 'You cannot do that.', FILE_NOT_FOUND: 'File not found.', EMPLOYEE_REQUIRED: 'Choose who does it.', TITLE_REQUIRED: 'Write the task.', NAME_REQUIRED: 'Give the file a name.' } },
     branches: 'Branches', holidays: 'Holidays', workWeek: 'Work week', tax: 'Income tax', insurance: 'Social insurance', company: 'Company',
@@ -390,7 +390,7 @@ const T = {
     cameraDenied: 'Camera permission is required for presence checks.',
     faceCheckTitle: 'Face check', faceCheckHint: 'Look at the camera and tap the button. The selfie is compared with your enrolled face; only the result is kept.', faceVerifyBtn: 'Check my face', faceMismatch: 'The face did not match. Try again with good light, straight on.',
     faceFirstTitle: 'First time: enrol your face', faceFirstHint: 'Take 3 selfies, straight on, good light. This is done once; afterwards every check-in and check-out is confirmed with a quick selfie.', faceSample: 'Take selfie {n} of 3', faceSamplesDiffer: 'The 3 selfies look different. Start again, same position and light.', faceEnrolledNow: 'Face enrolled. Checking in…',
-    faceVerified: 'face verified', faceNotVerified: 'no face check', facePunchRule: 'Face check at check-in / check-out (app)', facePunchRequired: 'Required (selfie must match the enrolled face)', facePunchOff: 'Off', facePunchHint: 'Applies to check-ins and check-outs made from the app. The fingerprint machine is unaffected. An employee with no enrolled face enrols once with 3 selfies; HR can re-enrol from the employee card.',
+    faceVerified: 'face verified', faceNotVerified: 'no face check', facePunchRule: 'Face check at check-in / check-out (app)', facePunchRequired: 'Required (selfie must match the enrolled face)', facePunchOff: 'Off', promptsRule: '👋 "Are you still working?" selfie prompts (idle)', promptsOn: 'On — asked after {n} idle minutes', promptsOff: 'Off — nobody is asked for a selfie', deviceOnly: 'fingerprint machine', facePunchHint: 'Applies to check-ins and check-outs made from the app. The fingerprint machine is unaffected. An employee with no enrolled face enrols once with 3 selfies; HR can re-enrol from the employee card.',
     agentCard: 'Laptop agent (mouse & keyboard activity)', agentDownload: 'Download the agent (zip)', agentConfig: 'Download my agent_config.json', agentNoToken: 'Ask HR to generate your laptop agent token first.', agentSeen: 'Agent last seen', agentNever: 'never', agentHow: '1) Download the zip and extract it to a folder (e.g. Documents\\HV-Agent). 2) Download agent_config.json into that same folder. 3) Double-click install.bat. That is all — it starts by itself at every login.',
   },
   ar: {
@@ -412,7 +412,7 @@ const T = {
       note: 'ملاحظة (اختياري)', notePh: 'مثلاً: أُرسلت بالبريد الساعة 3', show: 'عرض', hide: 'إخفاء', last: 'آخرها', banner: 'لديك {n} مهمة مفتوحة', bannerLate: '{n} متأخرة', loadErr: 'قائمة المهام غير جاهزة بعد.',
       status: { todo: 'لم تبدأ', doing: 'جارية', done: 'منجزة', cancelled: 'ملغاة' }, prio: { low: 'منخفضة', normal: 'عادية', high: 'مهمة', urgent: 'عاجلة' },
       general: 'مهام عامة', newFile: 'ملف جديد', editFile: 'تعديل الملف', fileName: 'اسم الملف', fileNamePh: 'مثلاً: Solymar', fileDesc: 'عن ماذا هذا الملف (اختياري)', fileHint: 'الملف يجمع سلسلة مهام (مثلاً كل ما يخص Solymar). يصل إلى 100% عندما تُنجز كل مهامه.', fileNameReq: 'اكتب اسماً للملف.', fileDeleteQ: 'حذف الملف «{name}»؟ ستنتقل مهامه إلى المهام العامة.',
-      addTask: 'إضافة مهمة', taskTitle: 'المهمة', taskDesc: 'التفاصيل (اختياري)', who: 'من ينفذها', priority: 'الأولوية', inFile: 'في ملف', addHint: 'يصل الشخص تنبيه 🔔 ويراها في مهامه.', titleReq: 'اكتب المهمة.', whoReq: 'اختر من ينفذها.', move: 'نقل إلى ملف', remove: 'حذف', repeat: '🔁 تتكرر كل يوم', repeatHint: 'تظهر نسخة جديدة لليوم كل يوم لهذا الشخص، حتى تُحذف المهمة.', daily: 'كل يوم', cancelRepeatQ: 'حذف هذه المهمة؟ هذا يوقف تكرارها اليومي أيضاً.',
+      addTask: 'إضافة مهمة', taskTitle: 'المهمة', taskDesc: 'التفاصيل (اختياري)', who: 'من ينفذها', whoMany: 'من ينفذها (اختر شخصاً أو أكثر — لكل واحد نسخته)', priority: 'الأولوية', inFile: 'في ملف', addHint: 'يصل الشخص تنبيه 🔔 ويراها في مهامه.', titleReq: 'اكتب المهمة.', whoReq: 'اختر من ينفذها.', move: 'نقل إلى ملف', remove: 'حذف', repeat: '🔁 تتكرر كل يوم', repeatHint: 'تظهر نسخة جديدة لليوم كل يوم لهذا الشخص، حتى تُحذف المهمة.', daily: 'كل يوم', cancelRepeatQ: 'حذف هذه المهمة؟ هذا يوقف تكرارها اليومي أيضاً.',
       boardHint: 'تنتقل المهمة: لم تبدأ ← جارية ← منجزة. يضغط الشخص «ابدأ» ثم «تم ✓». «تم» نهائية.', doneOf: 'منجزة', completedOn: 'اكتمل في', avgTime: 'متوسط الوقت للمهمة', totalTime: 'إجمالي الوقت', lateDone: 'أُنجزت متأخرة', startedAt: 'بدأت', allDone: 'كل المنجزة',
       err: { TASK_CLOSED: 'هذه المهمة مغلقة بالفعل.', NOT_YOUR_TASK: 'هذه المهمة ليست لك.', BAD_STATUS: 'لا يمكنك فعل ذلك بهذه المهمة.', TASK_NOT_FOUND: 'المهمة غير موجودة.', NOT_ALLOWED: 'لا يمكنك فعل ذلك.', FILE_NOT_FOUND: 'الملف غير موجود.', EMPLOYEE_REQUIRED: 'اختر من ينفذها.', TITLE_REQUIRED: 'اكتب المهمة.', NAME_REQUIRED: 'اكتب اسماً للملف.' } },
     branches: 'الفروع', holidays: 'العطلات الرسمية', workWeek: 'أسبوع العمل', tax: 'ضريبة الدخل', insurance: 'التأمينات الاجتماعية', company: 'بيانات الشركة',
@@ -664,7 +664,7 @@ const T = {
     cameraDenied: 'إذن الكاميرا مطلوب للتحقق من الحضور.',
     faceCheckTitle: 'التحقق بالوجه', faceCheckHint: 'انظر إلى الكاميرا واضغط الزر. تُقارن الصورة بوجهك المسجل ولا يُحفظ سوى النتيجة.', faceVerifyBtn: 'تحقّق من وجهي', faceMismatch: 'الوجه غير مطابق. حاول مرة أخرى بإضاءة جيدة ومواجهة للكاميرا.',
     faceFirstTitle: 'أول مرة: سجّل وجهك', faceFirstHint: 'التقط 3 صور مواجهة وبإضاءة جيدة. يتم ذلك مرة واحدة؛ وبعدها يُؤكد كل حضور وانصراف بصورة سريعة.', faceSample: 'التقط الصورة {n} من 3', faceSamplesDiffer: 'الصور الثلاث مختلفة. ابدأ من جديد بنفس الوضع والإضاءة.', faceEnrolledNow: 'تم تسجيل الوجه. جارٍ تسجيل الحضور…',
-    faceVerified: 'تم التحقق بالوجه', faceNotVerified: 'بدون تحقق بالوجه', facePunchRule: 'التحقق بالوجه عند الحضور / الانصراف (من التطبيق)', facePunchRequired: 'مطلوب (يجب أن تطابق الصورة الوجه المسجل)', facePunchOff: 'متوقف', facePunchHint: 'يسري على الحضور والانصراف من التطبيق. جهاز البصمة لا يتأثر. الموظف الذي لم يسجل وجهه يسجله مرة واحدة بثلاث صور، ويمكن للموارد البشرية إعادة التسجيل من بطاقة الموظف.',
+    faceVerified: 'تم التحقق بالوجه', faceNotVerified: 'بدون تحقق بالوجه', facePunchRule: 'التحقق بالوجه عند الحضور / الانصراف (من التطبيق)', facePunchRequired: 'مطلوب (يجب أن تطابق الصورة الوجه المسجل)', facePunchOff: 'متوقف', promptsRule: '👋 سؤال «هل ما زلت تعمل؟» بالسيلفي (عند الخمول)', promptsOn: 'يعمل — يُسأل بعد {n} دقائق خمول', promptsOff: 'متوقف — لا يُطلب سيلفي من أحد', deviceOnly: 'جهاز البصمة', facePunchHint: 'يسري على الحضور والانصراف من التطبيق. جهاز البصمة لا يتأثر. الموظف الذي لم يسجل وجهه يسجله مرة واحدة بثلاث صور، ويمكن للموارد البشرية إعادة التسجيل من بطاقة الموظف.',
     agentCard: 'برنامج اللابتوب (نشاط الماوس والكيبورد)', agentDownload: 'تنزيل البرنامج (zip)', agentConfig: 'تنزيل ملف agent_config.json الخاص بي', agentNoToken: 'اطلب من الموارد البشرية إنشاء رمز برنامج اللابتوب أولاً.', agentSeen: 'آخر اتصال للبرنامج', agentNever: 'لم يتصل بعد', agentHow: '1) نزّل ملف zip وفك ضغطه في مجلد (مثلاً Documents\\HV-Agent). 2) نزّل agent_config.json في نفس المجلد. 3) اضغط مرتين على install.bat. هذا كل شيء — يعمل تلقائياً عند كل تسجيل دخول.',
   },
 };
@@ -1876,6 +1876,8 @@ function Shell({ me, page, setPage, onSignOut, children }) {
   const [apps, setApps] = useState(false);
   const alerts = useHvAlerts(me.id);
   const othersN = window.HVCore && HVCore.alertOthers ? HVCore.alertOthers(alerts, 'hr') : 0;
+  const tasksN = ((alerts && alerts.hr && alerts.hr.items) || []).filter((i) => i.page === 'tasks').reduce((n, i) => n + (Number(i.n) || 0), 0);   // my open + late tasks
+  const navBadge = (k, cls) => k === 'tasks' && tasksN > 0 ? <span className={cx('inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold leading-[18px] text-white', cls)}>{tasksN}</span> : null;
   const othersTitle = HV_APPS.filter((a) => !a.here && hvN(alerts, a.sys) > 0).map((a) => t[a.key] + ': ' + hvN(alerts, a.sys)).join('\n');
 
   return (
@@ -1906,7 +1908,7 @@ function Shell({ me, page, setPage, onSignOut, children }) {
           {items.map((n) => (
             <button key={n.key} data-tour-nav={n.key} data-tour-label={label(n.key)} onClick={() => setPage(n.key)}
               className={cx('shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold', page === n.key ? 'bg-brand-700 text-white' : 'text-slate-600 hover:bg-slate-100')}>
-              {n.icon} {label(n.key)}
+              {n.icon} {label(n.key)}{navBadge(n.key, 'ms-1.5')}
             </button>
           ))}
         </nav>
@@ -1934,7 +1936,8 @@ function Shell({ me, page, setPage, onSignOut, children }) {
         <div data-tour="nav" className="no-scrollbar flex overflow-x-auto">
           {items.map((n) => (
             <button key={n.key} data-tour-nav={n.key} data-tour-label={label(n.key)} onClick={() => setPage(n.key)}
-              className={cx('flex min-w-[64px] flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold', page === n.key ? 'text-brand-700' : 'text-slate-400')}>
+              className={cx('relative flex min-w-[64px] flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold', page === n.key ? 'text-brand-700' : 'text-slate-400')}>
+              {navBadge(n.key, 'absolute top-0.5 end-[18%]')}
               <span className="text-lg leading-none">{n.icon}</span>
               <span className="truncate px-0.5">{label(n.key)}</span>
             </button>
@@ -3352,6 +3355,14 @@ function AttendanceRulesTab(props) {
           <option value="required">{t.facePunchRequired}</option>
           <option value="off">{t.facePunchOff}</option>
         </Select>
+        <div className="mt-3">
+          <Field label={t.promptsRule}>
+            <Select value={(props.data.settings.presence_policy || {}).prompts === 'off' ? 'off' : 'on'} onChange={(e) => save('presence_policy', { ...(props.data.settings.presence_policy || {}), prompts: e.target.value }, props.data.settings.presence_policy || {})}>
+              <option value="on">{t.promptsOn.replace('{n}', String((props.data.settings.presence_policy || {}).idle_minutes || 10))}</option>
+              <option value="off">{t.promptsOff}</option>
+            </Select>
+          </Field>
+        </div>
       </Card>
       <p className="rounded-xl bg-brand-50 p-3 text-xs text-brand-900">{t.capHint}</p>
       <Card tour="rules-cap" title={'⏳ ' + t.capRules}>
@@ -8379,10 +8390,12 @@ function useLiveSession({ me, myEmp, settings, toast, ready }) {
   const policy = settings.presence_policy || {};
   const idleMs = (Number(policy.idle_minutes) || 10) * 60000;
   const timeoutMs = (Number(policy.prompt_timeout_minutes) || 5) * 60000;
+  const promptsOff = policy.prompts === 'off';   // Attendance → Rules: no "still working?" selfie prompts for anyone (Daniel, 2026-11-23)
   const empId = myEmp && !myEmp.attendance_exempt ? myEmp.id : null;   // exempt staff (CEOs) get no sessions or prompts
 
   const refresh = useCallback(async () => {
     if (!empId) return;
+    try { await sb.rpc('work_sessions_close_stale'); } catch (e) {}   // a session left open from an earlier day is ended first
     const [{ data: s }, { data: c }] = await Promise.all([
       sb.from('work_sessions').select('*').eq('employee_id', empId).neq('status', 'ended').order('started_at', { ascending: false }).limit(1).maybeSingle(),
       sb.from('presence_challenges').select('*').eq('employee_id', empId).is('result', null).order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -8437,7 +8450,7 @@ function useLiveSession({ me, myEmp, settings, toast, ready }) {
         if (trip) { lastActRef.current = now; setChallenge(null); setOnTrip(true); return; }
         setOnTrip(false);
         const idle = now - Math.max(new Date(cur.last_activity_at).getTime(), lastActRef.current);
-        if (idle >= idleMs) {
+        if (!promptsOff && idle >= idleMs) {
           const { data: nc } = await sb.from('presence_challenges').insert({ session_id: cur.id, employee_id: empId, expires_at: new Date(now + timeoutMs).toISOString() }).select().single();
           if (nc) {
             setChallenge(nc);
@@ -8449,7 +8462,7 @@ function useLiveSession({ me, myEmp, settings, toast, ready }) {
     tick();
     const id = setInterval(tick, 30000);
     return () => { stop = true; clearInterval(id); };
-  }, [session && session.id, empId, idleMs, timeoutMs]);
+  }, [session && session.id, empId, idleMs, timeoutMs, promptsOff]);
 
   async function startSession() {
     if (!empId) return;
@@ -8554,12 +8567,17 @@ function PresenceModal({ live, toast }) {
 function LiveBoardTab({ data }) {
   const { lang, t } = useL();
   const [rows, setRows] = useState(null);
+  const [punches, setPunches] = useState([]);   // today's fingerprint / web punches: device breaks and device-only check-ins
   useEffect(() => {
     let stop = false;
     const load = async () => {
       const start = new Date(); start.setHours(0, 0, 0, 0);
-      const { data: d } = await sb.from('work_sessions').select('*').gte('started_at', start.toISOString()).order('started_at', { ascending: false });
-      if (!stop) setRows(d || []);
+      try { await sb.rpc('work_sessions_close_stale'); } catch (e) {}
+      const [{ data: d }, { data: p }] = await Promise.all([
+        sb.from('work_sessions').select('*').gte('started_at', start.toISOString()).order('started_at', { ascending: false }),
+        sb.from('attendance_punches').select('employee_id, punch_time, direction, source').gte('punch_time', start.toISOString()).order('punch_time'),
+      ]);
+      if (!stop) { setRows(d || []); setPunches(p || []); }
     };
     load();
     const id = setInterval(load, 30000);
@@ -8568,27 +8586,45 @@ function LiveBoardTab({ data }) {
   const eName = (e) => e ? ((lang === 'ar' ? e.full_name_ar : e.full_name_en) || e.full_name_en) : '—';
   const mins = (ts) => Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 60000));
   const fmtH = (sec) => Math.floor(sec / 3600) + 'h ' + Math.floor((sec % 3600) / 60) + 'm';
+  /* fingerprint-machine state per employee: open device break, last punch, device break minutes today */
+  const dev = {};
+  for (const p of punches) {
+    const x = dev[p.employee_id] || (dev[p.employee_id] = { list: [], brk: null, last: null, first: null });
+    x.list.push(p); x.last = p; if (!x.first) x.first = p;
+    if (p.direction === 'break_out') x.brk = p; else if (p.direction === 'break_in') x.brk = null;
+  }
+  const devMin = (id) => dev[id] ? (deviceBreaksByDay(dev[id].list)[todayISO()] || 0) : 0;
+  const all = rows === null ? null : [
+    ...rows,
+    ...Object.entries(dev).filter(([id]) => !rows.some((s) => s.employee_id === id)).map(([id, x]) => ({
+      id: 'dev-' + id, employee_id: id, device: true, started_at: x.first.punch_time, last_activity_at: x.last.punch_time,
+      status: x.last.direction === 'out' ? 'ended' : 'working', ended_at: x.last.direction === 'out' ? x.last.punch_time : null, break_seconds: 0,
+    })),
+  ];
   return (
     <Card tour="live-board" title={t.liveBoard}>
-      {rows === null ? <Empty text={t.loading} /> : rows.length === 0 ? <Empty text={t.noData} /> : (
+      {all === null ? <Empty text={t.loading} /> : all.length === 0 ? <Empty text={t.noData} /> : (
         <ul className="divide-y divide-slate-100">
-          {rows.map((s) => {
+          {all.map((s) => {
             const emp = data.employees.find((e) => e.id === s.employee_id);
             const end = s.ended_at ? new Date(s.ended_at).getTime() : Date.now();
-            const brk = (s.break_seconds || 0) + (s.status === 'break' && s.break_started_at ? Math.round((Date.now() - new Date(s.break_started_at).getTime()) / 1000) : 0);
+            const devBrk = dev[s.employee_id] && dev[s.employee_id].brk;   // on a break started on the fingerprint machine
+            const brk = (s.break_seconds || 0) + (s.status === 'break' && s.break_started_at ? Math.round((Date.now() - new Date(s.break_started_at).getTime()) / 1000) : 0) + devMin(s.employee_id) * 60;
             const net = Math.max(0, Math.round((end - new Date(s.started_at).getTime()) / 1000) - brk);
             const agentOk = s.agent_seen_at && mins(s.agent_seen_at) <= 3;
+            const st = devBrk && s.status !== 'ended' ? 'break' : s.status;
             return (
               <li key={s.id} className="flex items-center justify-between gap-2 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-800">{eName(emp)}</p>
+                  <p className="truncate text-sm font-semibold text-slate-800">{eName(emp)}{s.device ? <span className="ms-1 text-xs font-normal text-slate-500">🖐 {t.deviceOnly}</span> : null}</p>
+                  {devBrk && s.status !== 'ended' && <p className="text-xs font-semibold text-rose-600">⏸️ {t.onBreakSince} {fmtTime(devBrk.punch_time)} · {t.breakFromDevice}</p>}
                   <p className="text-xs text-slate-500">
                     {t.sessionSince} {fmtTime(s.started_at)} · {t.lastActivity}: {mins(s.last_activity_at)} {t.minsAgo} · {t.breakTotal}: <span className={brk > breakAllowance(data.settings.attendance_policy) * 60 ? 'font-bold text-rose-600' : ''}>{fmtH(brk)}{brk > breakAllowance(data.settings.attendance_policy) * 60 ? ' ⚠' : ''}</span> · {t.workedNet}: {fmtH(net)}
                     {agentOk ? ' · 💻' : ''}
                   </p>
                 </div>
-                <Badge tone={s.status === 'working' ? (mins(s.last_activity_at) >= 10 ? 'amber' : 'green') : s.status === 'break' ? 'red' : 'slate'}>
-                  {s.status === 'working' ? t.working : s.status === 'break' ? t.onBreak : t.doneLbl}
+                <Badge tone={st === 'working' ? (!s.device && mins(s.last_activity_at) >= 10 ? 'amber' : 'green') : st === 'break' ? 'red' : 'slate'}>
+                  {st === 'working' ? t.working : st === 'break' ? t.onBreak : t.doneLbl}
                 </Badge>
               </li>
             );
@@ -9326,12 +9362,12 @@ function TasksPage({ me, data, toast }) {
   }
   async function createTask() {
     if (!taskForm.title.trim()) return toast(X.titleReq, 'error');
-    if (!taskForm.employee_id) return toast(X.whoReq, 'error');
+    if (!(taskForm.employee_ids || []).length) return toast(X.whoReq, 'error');
     setBusy(true);
-    const { data: row, error } = await sb.rpc('hr_task_create', { p_task: { ...taskForm, title: taskForm.title.trim(), file_id: taskForm.file_id || null, due_date: taskForm.due_date || null, repeat: taskForm.repeat ? 'daily' : null } });
+    const { data: made, error } = await sb.rpc('hr_task_create_many', { p_task: { ...taskForm, title: taskForm.title.trim(), file_id: taskForm.file_id || null, due_date: taskForm.due_date || null, repeat: taskForm.repeat ? 'daily' : null } });
     setBusy(false);
     if (error) return toast(errText(error), 'error');
-    setRows((prev) => [row, ...(prev || [])]);
+    setRows((prev) => [...(made || []), ...(prev || [])]);
     sb.rpc('hr_files_overview').then(({ data: d }) => setFiles(d || []));
     setTaskForm({ ...taskForm, title: '', description: '' });
     toast(t.saved);
@@ -9383,7 +9419,7 @@ function TasksPage({ me, data, toast }) {
       {items.length === 0 ? <p className="px-1 py-4 text-center text-xs text-slate-400">—</p> : <ul className="space-y-2">{items.map((r) => <TaskCard key={r.id} r={r} />)}</ul>}
     </div>
   );
-  const openTaskForm = () => setTaskForm({ title: '', description: '', employee_id: myEmployees.length === 1 ? myEmployees[0].id : '', due_date: '', priority: 'normal', file_id: fileId || '', repeat: false });
+  const openTaskForm = () => setTaskForm({ title: '', description: '', employee_ids: myEmployees.length === 1 ? [myEmployees[0].id] : [], due_date: '', priority: 'normal', file_id: fileId || '', repeat: false });
 
   return (
     <>
@@ -9477,11 +9513,12 @@ function TasksPage({ me, data, toast }) {
           <>
             <Field label={X.taskTitle}><Input value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} /></Field>
             <Field label={X.taskDesc}><textarea rows={2} className={inputCls} value={taskForm.description} onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })} /></Field>
-            <Field label={X.who}>
-              <Select value={taskForm.employee_id} onChange={(e) => setTaskForm({ ...taskForm, employee_id: e.target.value })}>
-                <option value="">—</option>
-                {myEmployees.map((e) => <option key={e.id} value={e.id}>{empName(e.id)}</option>)}
-              </Select>
+            <Field label={X.whoMany}>
+              <div className="flex flex-wrap gap-1.5">
+                {myEmployees.map((e) => { const on = (taskForm.employee_ids || []).includes(e.id); return (
+                  <button type="button" key={e.id} onClick={() => setTaskForm({ ...taskForm, employee_ids: on ? taskForm.employee_ids.filter((x) => x !== e.id) : [...(taskForm.employee_ids || []), e.id] })}
+                    className={cx('rounded-full border px-3 py-1 text-xs font-semibold', on ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}>{on ? '✓ ' : ''}{empName(e.id)}</button>); })}
+              </div>
             </Field>
             <div className="grid grid-cols-2 gap-2">
               <Field label={X.dueOn}><Input type="date" value={taskForm.due_date} onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })} /></Field>
@@ -9668,8 +9705,8 @@ const HV_TOUR_STEPS = [
     en: ['Start, then Done', 'Tap Start when you begin and Done ✓ when you finish — you can add a short note. Done is final: the task closes and the person who gave it sees it at once. Finished and cancelled tasks are kept under "Done & cancelled".'],
     ar: ['ابدأ ثم تم', 'اضغط «ابدأ» عندما تبدأ و«تم ✓» عندما تنتهي، ويمكنك كتابة ملاحظة قصيرة. «تم» نهائية: تُغلق المهمة ويراها من أعطاها فوراً. وتبقى المهام المنجزة والملغاة في «منجزة وملغاة».'] },
   { c: 'tasks', page: 'tasks', target: 'tasks-scope', roles: ['ceo', 'hr', 'manager'],
-    en: ['Files of tasks', 'A file is a series of tasks for one job (e.g. Solymar): add tasks to it, remove ones no longer needed, and watch it fill up to 100%. The file card shows who worked on it, how many each did, the average time per task and who finished late. CEO, HR and managers create files and add tasks; the person gets a 🔔. Tick "Repeat every day" for a routine (e.g. the daily task-review meeting): a fresh copy appears each day, marked 🔁, until someone removes it.'],
-    ar: ['ملفات المهام', 'الملف سلسلة مهام لعمل واحد (مثل Solymar): أضف إليه مهاماً واحذف ما لم يعد مطلوباً وتابعه حتى يصل إلى 100%. بطاقة الملف توضح من عمل عليه وكم مهمة أنجز كل شخص ومتوسط الوقت للمهمة ومن تأخر. المدير التنفيذي والموارد البشرية والمديرون ينشئون الملفات ويضيفون المهام، ويصل الشخص تنبيه 🔔. علّم «تتكرر كل يوم» للمهام الروتينية (مثل اجتماع مراجعة المهام اليومي): تظهر نسخة جديدة كل يوم بعلامة 🔁 حتى يحذفها أحد.'] },
+    en: ['Files of tasks', 'A file is a series of tasks for one job (e.g. Solymar): add tasks to it, remove ones no longer needed, and watch it fill up to 100%. The file card shows who worked on it, how many each did, the average time per task and who finished late. CEO, HR and managers create files and add tasks; tap several people and each gets their own copy; the person gets a 🔔 and a red number above Tasks. Tick "Repeat every day" for a routine (e.g. the daily task-review meeting): a fresh copy appears each day, marked 🔁, until someone removes it.'],
+    ar: ['ملفات المهام', 'الملف سلسلة مهام لعمل واحد (مثل Solymar): أضف إليه مهاماً واحذف ما لم يعد مطلوباً وتابعه حتى يصل إلى 100%. بطاقة الملف توضح من عمل عليه وكم مهمة أنجز كل شخص ومتوسط الوقت للمهمة ومن تأخر. المدير التنفيذي والموارد البشرية والمديرون ينشئون الملفات ويضيفون المهام، ويمكن اختيار عدة أشخاص فيحصل كل واحد على نسخته؛ يصل الشخص تنبيه 🔔 ورقم أحمر فوق «المهام». علّم «تتكرر كل يوم» للمهام الروتينية (مثل اجتماع مراجعة المهام اليومي): تظهر نسخة جديدة كل يوم بعلامة 🔁 حتى يحذفها أحد.'] },
 
   /* ---------- attendance ---------- */
   { c: 'att', page: 'attendance', target: 'att-tabs',
@@ -9691,8 +9728,8 @@ const HV_TOUR_STEPS = [
     en: ['Late / break / early-leave notes', 'Will you be late, need a longer break or must leave early? Send the note before it happens (today or a later date). If your direct manager or HR accepts it, that day carries no deduction. Managers approve their team\'s notes on this tab; HR sees all.'],
     ar: ['أذونات التأخير والاستراحة والانصراف المبكر', 'ستتأخر أو تحتاج استراحة أطول أو ستنصرف مبكراً؟ أرسل الإذن قبل حدوثه (اليوم أو يوم لاحق). إذا وافق مديرك المباشر أو الموارد البشرية فلا خصم على ذلك اليوم. المديرون يعتمدون أذونات فريقهم من هذا التبويب، والموارد البشرية ترى الجميع.'] },
   { c: 'att', page: 'attendance', target: 'live-board', action: 'att-tab-live', roles: HV_TOUR_ADMIN,
-    en: ['Live board', 'Who is working, on break or finished today, their last activity, total breaks (⚠ = over the allowance) and net worked time. 💻 means the laptop agent is connected. It refreshes every 30 seconds.'],
-    ar: ['اللوحة الحية', 'من يعمل الآن ومن في استراحة ومن أنهى يومه، وآخر نشاط، وإجمالي الاستراحات (⚠ تعني تجاوز الرصيد)، وصافي وقت العمل. علامة 💻 تعني أن برنامج اللابتوب متصل. تتحدث كل 30 ثانية.'] },
+    en: ['Live board', 'Who is working, on break or finished today, their last activity, total breaks (⚠ = over the allowance) and net worked time. Breaks started on the fingerprint machine show here too, and 🖐 marks someone who only punched on the machine. 💻 means the laptop agent is connected. It refreshes every 30 seconds.'],
+    ar: ['اللوحة الحية', 'من يعمل الآن ومن في استراحة ومن أنهى يومه، وآخر نشاط، وإجمالي الاستراحات (⚠ تعني تجاوز الرصيد)، وصافي وقت العمل. الاستراحات التي بدأت من جهاز البصمة تظهر هنا أيضاً، وعلامة 🖐 تعني أن الشخص بصم على الجهاز فقط. علامة 💻 تعني أن برنامج اللابتوب متصل. تتحدث كل 30 ثانية.'] },
   { c: 'att', page: 'attendance', target: 'rev-table', action: 'att-tab-review', roles: HV_TOUR_ADMIN,
     en: ['Review attendance', 'Pick the dates and, if you like, one employee. Each employee-day is one row: first in, last out, hours, late, left early, breaks and overtime with the penalty tier; badges flag weekends, missing check-outs and punches outside the branch. Tap a row for every punch and the day\'s breaks — HR or the direct manager can Excuse this day there. A day that ended without a check-out is marked "needs a decision" in red and counted in the banner at the top: open it and either Excuse it or Take action (warning, hours, quarter / half / full day); HR can instead enter the real check-out time. The tag shows how many days are left: after that the default penalty from the Rules tab applies by itself, and a later decision still replaces it. The 🔔 line "Missing check-outs to decide" opens this tab already filtered to those days — the last 31 days, every employee, nothing else — so you decide them one after another.'],
     ar: ['مراجعة الحضور', 'اختر الفترة وموظفاً محدداً إن أردت. كل يوم لكل موظف في سطر: أول دخول وآخر خروج والساعات والتأخير والانصراف المبكر والاستراحات والإضافي مع شريحة الجزاء، وتوضح الشارات أيام الراحة ونسيان الانصراف والبصمة خارج الفرع. اضغط على السطر لرؤية كل البصمات واستراحات اليوم، ومن هناك يمكن للموارد البشرية أو المدير المباشر «إعفاء هذا اليوم». اليوم الذي انتهى بدون بصمة انصراف يظهر بالأحمر «تحتاج قراراً» ويُحسب في التنبيه أعلى الصفحة: افتحه ثم اختر «إعفاء» أو «اتخاذ إجراء» (إنذار، ساعات، ربع / نصف / يوم كامل)، ويمكن للموارد البشرية بدلاً من ذلك إدخال وقت الانصراف الحقيقي. تُظهر الشارة عدد الأيام المتبقية، وبعدها يُطبق الجزاء الافتراضي من تبويب القواعد تلقائياً، وأي قرار لاحق يلغيه. سطر 🔔 «بصمات انصراف ناقصة تحتاج قراراً» يفتح هذا التبويب مصفّى على تلك الأيام فقط — آخر 31 يوماً، كل الموظفين — لتقرر فيها واحداً تلو الآخر.'] },
