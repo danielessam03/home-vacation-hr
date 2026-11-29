@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.71';
+const APP_VERSION = 'v3.72';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -283,7 +283,7 @@ const T = {
     importLeaves: 'Import leave history from Excel', importLeavesHint: 'Upload your existing leave sheet. Rows become approved leaves and the balances update. Re-uploading the same sheet updates instead of duplicating.',
     sheetLayout: 'Sheet layout', layoutList: 'One row per leave (employee, type, from, to)', layoutTotals: 'Totals per employee (annual taken, casual taken)', matchPeople: 'Match names to employees', otherLbl: 'Other',
     noRestDay: 'No weekly rest day (rest days become leave credit)', noRestRule: 'No weekly rest day: add the company rest days of the year (e.g. every Friday) to the annual credit',
-    leavePolicy: 'Leave entitlement', annualOneRest: 'Annual days: 1 rest day a week', annualTwoRest: 'Annual days: 2 rest days a week', annualSecondHalf: 'Annual days when hired July–December (first year)', casualDays: 'Casual days per year (from the annual balance)',
+    leavePolicy: 'Leave entitlement', annualOneRest: 'Annual days: 1 rest day a week', annualTwoRest: 'Annual days: 2 rest days a week', annualSecondHalf: 'Annual days when hired July–December (first year)', casualDays: 'Casual days per year (from the annual balance)', annualNotice: 'Annual leave: minimum days of notice before it starts (0 = off)', annualNoticeHint: 'Annual leave must be requested at least {n} days before it starts — the earliest start is {d}. This applies to everyone.', annualNoticeErr: 'Too late: annual leave must be requested at least {n} days before it starts (earliest start {d}).',
     leavePolicyHint: 'These are the defaults. Any employee can be given a different number on their card.', annualOverride: 'Annual leave days (override)', casualOverride: 'Casual leave days (override)', overrideHint: 'Leave empty to follow the rule.',
     needSixMonths: 'Less than 6 months of service — annual leave is not due yet (labor law).',
     adjustBalance: 'Adjust balance', daysLbl: 'Days',
@@ -557,7 +557,7 @@ const T = {
     importLeaves: 'استيراد سجل الإجازات من Excel', importLeavesHint: 'ارفع ملف الإجازات الحالي. تصبح الصفوف إجازات معتمدة وتتحدث الأرصدة. إعادة رفع نفس الملف تُحدّث ولا تكرر.',
     sheetLayout: 'شكل الورقة', layoutList: 'صف لكل إجازة (الموظف، النوع، من، إلى)', layoutTotals: 'إجماليات لكل موظف (سنوية مستخدمة، عارضة مستخدمة)', matchPeople: 'مطابقة الأسماء بالموظفين', otherLbl: 'أخرى',
     noRestDay: 'بدون يوم راحة أسبوعي (أيام الراحة تتحول إلى رصيد إجازات)', noRestRule: 'بدون يوم راحة أسبوعي: تُضاف أيام راحة الشركة في السنة (مثل كل جمعة) إلى رصيد السنوية',
-    leavePolicy: 'استحقاق الإجازات', annualOneRest: 'أيام السنوية: يوم راحة واحد أسبوعياً', annualTwoRest: 'أيام السنوية: يوما راحة أسبوعياً', annualSecondHalf: 'أيام السنوية عند التعيين من يوليو إلى ديسمبر (السنة الأولى)', casualDays: 'أيام العارضة سنوياً (من رصيد السنوية)',
+    leavePolicy: 'استحقاق الإجازات', annualOneRest: 'أيام السنوية: يوم راحة واحد أسبوعياً', annualTwoRest: 'أيام السنوية: يوما راحة أسبوعياً', annualSecondHalf: 'أيام السنوية عند التعيين من يوليو إلى ديسمبر (السنة الأولى)', casualDays: 'أيام العارضة سنوياً (من رصيد السنوية)', annualNotice: 'الإجازة السنوية: أقل عدد أيام للطلب قبل بدايتها (0 = بدون)', annualNoticeHint: 'يجب طلب الإجازة السنوية قبل بدايتها بـ {n} أيام على الأقل — أقرب بداية ممكنة {d}. ينطبق على الجميع.', annualNoticeErr: 'فات الأوان: يجب طلب الإجازة السنوية قبل بدايتها بـ {n} أيام على الأقل (أقرب بداية {d}).',
     leavePolicyHint: 'هذه هي القيم الافتراضية. يمكن إعطاء أي موظف رقماً مختلفاً من بطاقته.', annualOverride: 'أيام الإجازة السنوية (استثناء)', casualOverride: 'أيام الإجازة العارضة (استثناء)', overrideHint: 'اتركه فارغاً لاتباع القاعدة.',
     needSixMonths: 'أقل من 6 أشهر خدمة — لم تُستحق الإجازة السنوية بعد (قانون العمل).',
     adjustBalance: 'تعديل رصيد', daysLbl: 'أيام',
@@ -1087,7 +1087,7 @@ function countWorkingDays(startStr, endStr, weekendDays, holidays, branchId) {
     A per-employee override wins when set. */
 /** Company leave rule (Settings -> Work week -> Leave entitlement), with the
     company weekend attached so entitlement can count rest days. */
-const LEAVE_DEFAULTS = { annual_one_rest_day: 21, annual_two_rest_days: 14, annual_second_half_hire: 8, casual_days: 1, no_rest_add_company_days: true };
+const LEAVE_DEFAULTS = { annual_one_rest_day: 21, annual_two_rest_days: 14, annual_second_half_hire: 8, casual_days: 1, no_rest_add_company_days: true, annual_notice_days: 4 };   // annual leave: days of notice before it starts (0 = off)
 function leavePolicyOf(settings) {
   return { ...LEAVE_DEFAULTS, ...((settings && settings.leave_policy) || {}), weekend: ((settings && settings.work_week) || {}).weekend_days || [5, 6] };
 }
@@ -5865,11 +5865,16 @@ function LeavePage({ me, data, toast, audit }) {
   const formEmp = form ? data.employees.find((e) => e.id === form.employee_id) : null;
   const formDays = form && formEmp ? countWorkingDays(form.start_date, form.end_date, empWeekend(formEmp), data.holidays, formEmp.branch_id) : 0;
 
+  /* annual leave needs notice: N days (Settings -> Leave policy, default 4) — the database refuses it too (migration_070) */
+  const noticeDays = Math.max(0, Number(({ ...LEAVE_DEFAULTS, ...(data.settings.leave_policy || {}) }).annual_notice_days) || 0);
+  const earliestAnnual = (() => { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() + noticeDays); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); })();
+  const noticeMsg = (k) => t[k].replace('{n}', noticeDays).replace('{d}', earliestAnnual);
   async function submitRequest() {
     const emp = formEmp;
     const ty = tyById(form.leave_type_id);
     if (!emp || !ty) return;
     if (formDays <= 0) return toast(t.zeroDays, 'error');
+    if (ty.code === 'annual' && noticeDays > 0 && form.start_date < earliestAnnual) return toast(noticeMsg('annualNoticeErr'), 'error');
     const overlap = (reqs || []).some((r) => r.employee_id === emp.id && !['rejected', 'cancelled'].includes(r.status)
       && r.start_date <= form.end_date && r.end_date >= form.start_date);
     if (overlap) return toast(t.overlapErr, 'error');
@@ -5888,7 +5893,7 @@ function LeavePage({ me, data, toast, audit }) {
       start_date: form.start_date, end_date: form.end_date,
       days: formDays, reason: form.reason || null,
     }).select().single();
-    if (error) return toast(error.message, 'error');
+    if (error) return toast(error.message.includes('ANNUAL_NOTICE') ? noticeMsg('annualNoticeErr') : error.message, 'error');
     setReqs((prev) => [row, ...prev]);
     audit('insert', 'leave_requests', row.id, null, row);
     setForm(null);
@@ -6251,6 +6256,7 @@ function LeavePage({ me, data, toast, audit }) {
               </Select>
             </Field>
             {(tyById(form.leave_type_id) || {}).code === 'casual' && <p className="text-xs text-amber-700">{t.casualHint}</p>}
+            {(tyById(form.leave_type_id) || {}).code === 'annual' && noticeDays > 0 && <p className={cx('text-xs font-semibold', form.start_date < earliestAnnual ? 'text-rose-700' : 'text-amber-700')}>⏳ {noticeMsg('annualNoticeHint')}</p>}
             <div className="grid grid-cols-2 gap-3">
               <Field label={t.from}><Input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value, end_date: e.target.value > form.end_date ? e.target.value : form.end_date })} /></Field>
               <Field label={t.to}><Input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></Field>
@@ -8875,6 +8881,7 @@ function LeavePolicySettings(props) {
         {num('annual_two_rest_days', t.annualTwoRest)}
         {num('annual_second_half_hire', t.annualSecondHalf)}
         {num('casual_days', t.casualDays)}
+        {num('annual_notice_days', t.annualNotice)}
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" className="h-5 w-5 rounded accent-brand-700" checked={f.no_rest_add_company_days !== false} onChange={(e) => setF({ ...f, no_rest_add_company_days: e.target.checked })} />{t.noRestRule}</label>
       <Btn className="mt-4" onClick={() => save('leave_policy', f, initial)}>{t.save}</Btn>
@@ -9851,8 +9858,8 @@ const HV_TOUR_STEPS = [
     en: ['My leave', 'Your remaining annual and casual days and the sick / unpaid days taken this year, and below them your requests. A request goes Pending manager → Pending HR → Approved (or Rejected); you can cancel it while it is still pending.'],
     ar: ['إجازاتي', 'رصيدك المتبقي من السنوية والعارضة، وأيام المرضي وبدون أجر المستخدمة هذا العام، وتحتها طلباتك. يمر الطلب بمراحل: بانتظار المدير ← بانتظار الموارد البشرية ← معتمدة (أو مرفوضة)، ويمكنك إلغاؤه طالما لم يُعتمد بعد.'] },
   { c: 'leave', page: 'leave', target: 'leave-form', action: 'leave-open-form',
-    en: ['New leave request', 'Pick the leave type and the dates — working days are counted for you, skipping rest days and holidays. Requests that overlap another one or exceed your balance are refused; casual leave comes out of the annual balance. HR can file a request for any employee.'],
-    ar: ['طلب إجازة جديد', 'اختر نوع الإجازة والتواريخ، ويُحسب عدد أيام العمل تلقائياً مع استبعاد أيام الراحة والعطلات. يُرفض الطلب إذا تداخل مع طلب آخر أو تجاوز رصيدك، والإجازة العارضة تُخصم من الرصيد السنوي. ويمكن للموارد البشرية تقديم طلب لأي موظف.'] },
+    en: ['New leave request', 'Pick the leave type and the dates — working days are counted for you, skipping rest days and holidays. Requests that overlap another one or exceed your balance are refused; casual leave comes out of the annual balance. Annual leave must be requested at least 4 days before it starts (the number is in Settings → Leave policy) — for everyone, HR included. HR can file a request for any employee.'],
+    ar: ['طلب إجازة جديد', 'اختر نوع الإجازة والتواريخ، ويُحسب عدد أيام العمل تلقائياً مع استبعاد أيام الراحة والعطلات. يُرفض الطلب إذا تداخل مع طلب آخر أو تجاوز رصيدك، والإجازة العارضة تُخصم من الرصيد السنوي. ويمكن للموارد البشرية تقديم طلب لأي موظف. ويجب طلب الإجازة السنوية قبل بدايتها بأربعة أيام على الأقل (الرقم في الإعدادات ← سياسة الإجازات) — وينطبق على الجميع بما فيهم الموارد البشرية.'] },
   { c: 'leave', page: 'leave', target: 'leave-approvals', action: 'leave-tab-approvals', roles: HV_TOUR_ADMIN,
     en: ['Approving leave', 'The direct manager approves first, then HR gives the final approval (HR can also approve directly). Add an optional note when approving or rejecting. Approved unpaid and sick days flow into payroll automatically; HR can delete a leave and its days return to the balance.'],
     ar: ['اعتماد الإجازات', 'يوافق المدير المباشر أولاً ثم تعطي الموارد البشرية الاعتماد النهائي (ويمكنها الاعتماد مباشرة). أضف ملاحظة اختيارية عند الموافقة أو الرفض. أيام الإجازة بدون أجر والمرضية المعتمدة تنتقل للرواتب تلقائياً، ويمكن للموارد البشرية حذف إجازة فتعود أيامها للرصيد.'] },
