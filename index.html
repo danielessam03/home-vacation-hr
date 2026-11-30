@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.73';
+const APP_VERSION = 'v3.74';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -367,6 +367,12 @@ const T = {
     onTimeDays: 'on-time days', lateDays: 'late', noSalesTeam: 'Nobody is in the Sales department yet. Open each sales rep\'s employee card and set the department to Sales.',
     salesBoardHint: 'Sales results only, for employees in the Sales department.', companyBoardHint: 'Everyone, all categories. Attendance points come automatically from the fingerprint device and GPS check-ins; maintenance tasks and bookings from the other systems.',
     metricsTab: 'Metrics & points', pointsLbl: 'Points', rankLbl: 'Rank', winner: 'Leader of the month',
+    certTitle: 'Best performer certificates', certHint: 'Made automatically from the All employees board: first and second place of the month, one A4 certificate for each winner in the Home Vacation beach style (logo, gold lines, sun, seagull and island).',
+    certPrintAll: 'Print the {n} certificates', certPrintOne: 'Print the certificate', certOne: 'Certificate', certPlace: ['First place', 'Second place'], certTie: 'same points — same place',
+    certNotOver: 'This month is not over yet — the ranking can still change until {d}.', certPending: '{n} result(s) from {m} still wait for approval — approve or reject them first so the ranking is final.',
+    certNone: 'Nobody has points on the All employees board this month — there is no certificate to print.',
+    certAttErr: 'The attendance points could not be loaded, so the ranking is not complete — reload the page and try again.',
+    certRemTitle: 'Best performers of {m} — the certificates are ready', certRemOpen: 'Open the leaderboard', certRemDone: 'Done, hide this',
     dealValue: 'Deal value (EGP)', referenceLbl: 'Client / unit', quantityLbl: 'Quantity',
     kpiStatus: { pending: 'Pending approval', approved: 'Approved', rejected: 'Rejected' },
     perUnit: 'Points per unit', perMillion: 'Points per 1M EGP value', hasValue: 'Carries deal value',
@@ -641,6 +647,12 @@ const T = {
     onTimeDays: 'يوم في الموعد', lateDays: 'تأخير', noSalesTeam: 'لا يوجد أحد في قسم المبيعات بعد. افتح بطاقة كل مندوب مبيعات واختر قسم المبيعات.',
     salesBoardHint: 'نتائج المبيعات فقط، لموظفي قسم المبيعات.', companyBoardHint: 'الجميع، كل الفئات. نقاط الحضور تُحسب تلقائياً من جهاز البصمة وتسجيل الحضور بالموقع؛ ومهام الصيانة والحجوزات من الأنظمة الأخرى.',
     metricsTab: 'المؤشرات والنقاط', pointsLbl: 'نقاط', rankLbl: 'الترتيب', winner: 'متصدر الشهر',
+    certTitle: 'شهادات أفضل أداء', certHint: 'تُجهَّز تلقائياً من لوحة «كل الموظفين»: المركز الأول والثاني للشهر، شهادة A4 لكل فائز بتصميم هوم فاكيشن البحري (الشعار والخطوط الذهبية والشمس والنورس والجزيرة).',
+    certPrintAll: 'طباعة الشهادات ({n})', certPrintOne: 'طباعة الشهادة', certOne: 'الشهادة', certPlace: ['المركز الأول', 'المركز الثاني'], certTie: 'نقاط متساوية — المركز نفسه',
+    certNotOver: 'لم ينتهِ الشهر بعد — قد يتغير الترتيب حتى {d}.', certPending: 'نتائج من شهر {m} بانتظار الاعتماد ({n}) — اعتمدها أو ارفضها أولاً ليصبح الترتيب نهائياً.',
+    certNone: 'لا يوجد أحد لديه نقاط في لوحة «كل الموظفين» هذا الشهر — لا توجد شهادات للطباعة.',
+    certAttErr: 'تعذّر تحميل نقاط الحضور، لذلك الترتيب غير مكتمل — أعد تحميل الصفحة وحاول مرة أخرى.',
+    certRemTitle: 'أفضل أداء لشهر {m} — الشهادات جاهزة', certRemOpen: 'فتح لوحة المتصدرين', certRemDone: 'تم، إخفاء',
     dealValue: 'قيمة الصفقة (ج.م)', referenceLbl: 'العميل / الوحدة', quantityLbl: 'العدد',
     kpiStatus: { pending: 'بانتظار الاعتماد', approved: 'معتمد', rejected: 'مرفوض' },
     perUnit: 'نقاط لكل وحدة', perMillion: 'نقاط لكل مليون ج.م', hasValue: 'يحمل قيمة صفقة',
@@ -8145,6 +8157,278 @@ function SalesPerformance({ data, entries, metrics, isSales, eName }) {
   );
 }
 
+/* ---------------------------------------------------------------------
+   The two KPI boards, shared by the leaderboard and the certificates.
+   Sales board: sales-category results for the sales reps only.
+   Company board ("All employees"): every active non-exempt employee except
+   sales team leaders, every category, plus automatic attendance points
+   (on-time days x the on_time_day metric).
+   --------------------------------------------------------------------- */
+function buildKpiBoards({ entries, metrics, att, employees, departments, nameOf }) {
+  const metricById = (id) => metrics.find((x) => x.id === id);
+  const empById = (id) => employees.find((e) => e.id === id);
+  const points = (en) => {
+    const mt = metricById(en.metric_id); if (!mt) return 0;
+    return r2(Number(en.quantity) * Number(mt.points_per_unit) + (Number(en.value_egp) || 0) / 1000000 * Number(mt.value_points_per_million));
+  };
+  const isSales = (e) => { const d = departments.find((x) => x.id === e.department_id); return !!((d && /sales|مبيعات/i.test(d.name_en + ' ' + d.name_ar)) || /sales/i.test(e.job_title_en || '') || /مبيعات/.test(e.job_title_ar || '')); };
+  const isSalesLead = (e) => isSalesLeadEmp(e, { employees, departments });
+  const isSalesRep = (e) => isSales(e) && !isSalesLead(e);
+  const catOf = (mt) => (mt && mt.category) || 'sales';
+  const build = (empFilter, metricFilter, withAttendance) => {
+    const acc = {};
+    const row = (id) => acc[id] = acc[id] || { employee_id: id, points: 0, value: 0, counts: {}, cats: {}, onTime: 0, late: 0 };
+    for (const e of employees.filter((x) => x.status === 'active' && empFilter(x))) row(e.id);
+    for (const en of (entries || []).filter((x) => x.status === 'approved')) {
+      const mt = metricById(en.metric_id); const emp = empById(en.employee_id);
+      if (!mt || !emp || emp.status !== 'active' || !empFilter(emp) || !metricFilter(mt)) continue;
+      const a = row(en.employee_id); const p = points(en);
+      a.points = r2(a.points + p); a.value += Number(en.value_egp) || 0;
+      a.counts[mt.code] = (a.counts[mt.code] || 0) + Number(en.quantity);
+      a.cats[catOf(mt)] = r2((a.cats[catOf(mt)] || 0) + p);
+    }
+    const otm = metrics.find((m) => m.code === 'on_time_day' && m.is_active);
+    if (withAttendance && otm) for (const r of (att || [])) {
+      const emp = empById(r.employee_id); if (!emp || emp.status !== 'active' || !empFilter(emp)) continue;
+      const a = row(r.employee_id); const p = r2(Number(r.on_time_days) * Number(otm.points_per_unit));
+      a.onTime = Number(r.on_time_days); a.late = Number(r.late_days);
+      a.points = r2(a.points + p); a.cats.attendance = r2((a.cats.attendance || 0) + p);
+    }
+    return Object.values(acc).sort((a, b) => b.points - a.points || nameOf(a.employee_id).localeCompare(nameOf(b.employee_id)));
+  };
+  return {
+    sales: build(isSalesRep, (mt) => catOf(mt) === 'sales', false),
+    company: build((e) => !e.attendance_exempt && !isSalesLead(e), () => true, true),
+  };
+}
+/** All KPI results of a period, newest first, page by page: the server returns at most 1000 rows per request,
+    and a month of Engaz imports can be bigger than that. */
+async function loadKpiEntries(from, to) {
+  const out = [];
+  for (let page = 0; page < 100; page++) {
+    const { data, error } = await sb.from('kpi_entries').select('*').gte('entry_date', from).lte('entry_date', to)
+      .order('entry_date', { ascending: false }).order('id').range(page * 1000, page * 1000 + 999);
+    if (error) return { data: out, error };
+    out.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return { data: out, error: null };
+}
+/** The home reminder of a month's certificates is hidden for this person once they printed them or tapped Done. */
+const certDoneKey = (ym, userId) => 'hv_cert_done_' + ym + '_' + userId;
+const certIsDone = (ym, userId) => { try { return !!safeStorage.getItem(certDoneKey(ym, userId)); } catch (e) { return false; } };
+const certSetDone = (ym, userId) => { try { safeStorage.setItem(certDoneKey(ym, userId), '1'); } catch (e) {} };
+/** First and second place of a board (only people with points). Equal points = the same place,
+    so two people tied on top are both first and nobody is second. */
+function kpiPodium(board) {
+  const out = []; let place = 0;
+  (board || []).forEach((b, i) => { if (i === 0 || b.points !== board[i - 1].points) place = i + 1; if (b.points > 0 && place <= 2) out.push({ ...b, place }); });
+  return out;
+}
+/** Certificate data for a podium: names in both languages, gender for the Arabic wording, a certificate number
+    HV-BPM-<year>-<month>-<place>. A shared place adds A, B … (then 27, 28 …), given in the order of the English name and
+    the employee id — never the screen language — so a reprint by anyone gives every person the same number. */
+function performerCerts(podium, employees, y, m) {
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const empOf = (id) => employees.find((x) => x.id === id) || {};
+  const sortKey = (id) => { const e = empOf(id); return String(e.full_name_en || e.full_name_ar || '').toLowerCase() + '\u0000' + id; };
+  const suffix = (k) => (k < 26 ? String.fromCharCode(65 + k) : String(k + 1));
+  return podium.map((p) => {
+    const e = empOf(p.employee_id);
+    const group = podium.filter((x) => x.place === p.place).map((x) => x.employee_id).sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0));
+    return { place: p.place, nameEn: e.full_name_en || '', nameAr: e.full_name_ar || '', gender: e.gender || null, points: p.points, y, m,
+      no: 'HV-BPM-' + y + '-' + pad2(m) + '-' + p.place + (group.length > 1 ? suffix(group.indexOf(p.employee_id)) : '') };
+  });
+}
+/* CERT-START — best performer of the month certificates: A4 landscape, Home Vacation brand with Daniel's beach drawing
+   (gold flowing lines, the sun in sunglasses, the seagull, and the beach strip — vendor/hv-beach-art-1.1.js). */
+const CERT_MONTHS = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+};
+/** The full HTML of the print window: one A4 landscape page per certificate.
+    certs: [{ place: 1|2, nameEn, nameAr, gender: 'male'|'female'|null, points, y, m, no }]
+    art: { logo, lines, sun, gull, beach } image URLs; a missing piece is simply left out. lockup = true when the logo is
+    only the small horizontal app logo (the sharp one could not be loaded): it is drawn smaller. */
+function performerCertHtml(certs, art, issued, lockup) {
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const num = (v) => (Number(v) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const img = (k, cls) => (art[k] ? '<img class="' + cls + '" src="' + art[k] + '" alt=""/>' : '');
+  /* the place badge: a little sun (rounded rays like the drawing's sun) — gold and orange for first, silver and sea blue for second */
+  const badge = (c, k) => {
+    const one = c.place === 1;
+    const g = one ? ['#FFF0B3', '#FFD25E', '#F5A623', '#D9860B'] : ['#FFFFFF', '#E3E8EE', '#B9C3CD', '#8794A1'];
+    const ray = one ? '#FFA133' : '#5BC0DE';
+    const rays = Array.from({ length: 12 }, (_, i) => '<rect x="56" y="3" width="8" height="17" rx="4" fill="' + ray + '" transform="rotate(' + (i * 30) + ' 60 60)"/>').join('');
+    return '<svg class="badge" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="b' + k + '" cx=".35" cy=".3" r=".8">' +
+      '<stop offset="0" stop-color="' + g[0] + '"/><stop offset=".45" stop-color="' + g[1] + '"/><stop offset=".8" stop-color="' + g[2] + '"/><stop offset="1" stop-color="' + g[3] + '"/></radialGradient></defs>' +
+      rays + '<circle cx="60" cy="60" r="38" fill="url(#b' + k + ')"/>' +
+      '<circle cx="60" cy="60" r="32.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3.2 2.6" stroke-opacity=".9"/>' +
+      '<ellipse cx="47" cy="40" rx="8" ry="4.5" fill="#fff" fill-opacity=".55" transform="rotate(-30 47 40)"/>' +
+      '<text x="60" y="62" text-anchor="middle" class="b-n">' + c.place + '<tspan class="b-sup" dy="-11">' + (one ? 'st' : 'nd') + '</tspan></text>' +
+      '<text x="60" y="74" text-anchor="middle" class="b-p">PLACE</text>' +
+      '<text x="60" y="86" text-anchor="middle" class="b-a">' + (one ? 'المركز الأول' : 'المركز الثاني') + '</text></svg>';
+  };
+  const squiggle = '<svg class="squig" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 27 1, 52 1, 77 9 S 127 17, 152 9 S 202 1, 227 9 S 277 17, 298 8" fill="none" stroke="#D5B454" stroke-width="3" stroke-linecap="round"/></svg>';
+  const page = (c, k) => {
+    const mEn = CERT_MONTHS.en[c.m - 1] + ' ' + c.y, mAr = CERT_MONTHS.ar[c.m - 1] + ' ' + c.y;
+    const f = c.gender === 'female', mGen = c.gender === 'male';
+    const placeEn = c.place === 1 ? 'first' : 'second', placeAr = c.place === 1 ? 'المركز الأول' : 'المركز الثاني';
+    const arBody = (f ? 'تقديراً لأدائها المتميز والتزامها خلال شهر ' : mGen ? 'تقديراً لأدائه المتميز والتزامه خلال شهر ' : 'تقديراً للأداء المتميز والالتزام خلال شهر ') +
+      '<b>' + esc(mAr) + '</b>، ' + (f ? 'وحصولها' : mGen ? 'وحصوله' : 'والحصول') + ' على <b>' + placeAr + '</b> على مستوى فريق عمل هوم فاكيشن برصيد <b>' + num(c.points) + '&nbsp;نقطة</b>.';
+    const enBody = 'In recognition of outstanding performance and commitment during <b>' + esc(mEn) + '</b>, ranking <b>' + placeEn + '</b> across the whole Home Vacation team with <b>' + num(c.points) + '&nbsp;points</b>.';
+    const nameEn = (c.nameEn || '').trim(), nameAr = (c.nameAr || '').trim();
+    /* long names step down in size (and the page script shrinks any name that still does not fit on one line) */
+    const step = (len, a, b, c) => (len <= a ? '' : len <= b ? ' s1' : len <= c ? ' s2' : ' s3');
+    const names = (nameEn ? '<div class="nm-en' + step(nameEn.length, 20, 28, 36) + '">' + esc(nameEn) + '</div>' : '') +
+      (nameAr && nameAr !== nameEn ? '<div class="nm-ar' + step(nameAr.length, 22, 30, 40) + '" dir="rtl" lang="ar">' + esc(nameAr) + '</div>' : '');
+    return '<section class="page p' + c.place + '">' +
+      '<div class="border"></div>' +
+      img('lines', 'lines') + img('sun', 'sun') + img('gull', 'gull') + img('beach', 'beach') +
+      '<div class="in">' +
+        '<img class="logo' + (lockup ? ' lockup' : '') + '" src="' + art.logo + '" alt="Home Vacation"/>' +
+        '<div class="eyebrow"><span>CERTIFICATE OF EXCELLENCE</span><i></i><span dir="rtl" lang="ar">شهادة تميّز</span></div>' +
+        '<h1><span class="g">Best Performer</span> <span class="t">of the Month</span></h1>' +
+        '<div class="h1-ar" dir="rtl" lang="ar"><span class="g">أفضل أداء</span> <span class="t">للشهر</span></div>' +
+        '<div class="pill"><span>' + (c.place === 1 ? 'FIRST PLACE' : 'SECOND PLACE') + ' · ' + esc(mEn.toUpperCase()) + '</span><i></i><span dir="rtl" lang="ar">' + placeAr + ' · ' + esc(mAr) + '</span></div>' +
+        '<div class="to"><span>Proudly presented to</span><i></i><span dir="rtl" lang="ar">تُمنح بكل فخر إلى</span></div>' +
+        names + squiggle +
+        '<p class="b-en">' + enBody + '</p>' +
+        '<p class="b-ar" dir="rtl" lang="ar">' + arBody + '</p>' +
+      '</div>' +
+      badge(c, k) +
+      '<div class="sig l"><i></i><b>Chief Executive Officer</b><span dir="rtl" lang="ar">المدير التنفيذي</span></div>' +
+      '<div class="sig r"><i></i><b>HR Manager</b><span dir="rtl" lang="ar">مدير الموارد البشرية</span></div>' +
+      '<div class="meta">Certificate No. ' + esc(c.no) + ' &nbsp;·&nbsp; Issued ' + esc(issued) + ' &nbsp;·&nbsp; Hurghada, Egypt &nbsp;·&nbsp; home-vacation.com</div>' +
+      '</section>';
+  };
+  const css =
+    '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;margin:0;padding:0}' +
+    'html,body{background:#dfe9ee}body{font-family:Montserrat,Cairo,Arial,sans-serif;color:#1d3b4a;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '[lang=ar]{font-family:Cairo,Arial,sans-serif}' +
+    '.bar{position:sticky;top:0;z-index:9;display:flex;gap:8px;justify-content:center;padding:10px;background:#0F5A75}' +
+    '.bar button{font:600 14px Montserrat,Cairo,Arial,sans-serif;padding:8px 18px;border-radius:999px;border:1px solid #D5B454;background:#D5B454;color:#0F3A4C;cursor:pointer}.bar button+button{background:transparent;color:#fff}' +
+    '.sheets{padding:16px 0}.page{position:relative;width:297mm;height:210mm;margin:0 auto 16px;overflow:hidden;background:#fff;' +
+      'background-image:linear-gradient(180deg,#F2FBFE 0,#fff 30%,#fff 72%,#F4FBFD 100%);box-shadow:0 4px 24px rgba(0,0,0,.18);break-after:page;page-break-after:always}' +
+    '.page:last-child{break-after:auto;page-break-after:auto}' +
+    '.border{position:absolute;inset:6mm;border:.5mm solid rgba(213,180,84,.7);border-radius:7mm}' +
+    /* the gold lines sweep in from both top corners and fade behind the logo */
+    '.lines{position:absolute;top:-50mm;left:-6mm;width:310mm;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 30%,rgba(0,0,0,.12) 41%,rgba(0,0,0,.12) 59%,#000 70%,#000 100%);mask-image:linear-gradient(90deg,#000 0,#000 30%,rgba(0,0,0,.12) 41%,rgba(0,0,0,.12) 59%,#000 70%,#000 100%)}' +
+    '.sun{position:absolute;left:22mm;top:31mm;width:25mm;transform:rotate(-6deg)}' +
+    '.gull{position:absolute;right:22mm;top:44mm;width:27mm;transform:scaleX(-1) rotate(-4deg)}' +
+    '.beach{position:absolute;left:0;bottom:0;width:297mm}' +
+    '.in{position:absolute;left:44mm;right:44mm;top:9mm;display:flex;flex-direction:column;align-items:center;text-align:center}' +
+    '.logo{height:24mm;width:auto;margin-bottom:1.6mm}.logo.lockup{height:11mm;margin:6mm 0 5mm}' +
+    '.eyebrow{display:flex;align-items:center;gap:3mm;font-weight:700;font-size:7.8pt;letter-spacing:.36em;color:#A88528}.eyebrow [lang=ar]{letter-spacing:0;font-size:9.6pt}' +
+    '.eyebrow i{width:1.4mm;height:1.4mm;background:#D5B454;border-radius:50%}' +
+    'h1{font-family:Fredoka,"Baloo Bhaijaan 2",Montserrat,sans-serif;font-weight:600;font-size:26pt;line-height:1.1;margin-top:1.6mm;letter-spacing:.005em}' +
+    '.g{color:#C9A23C}.t{color:#1383AA}' +
+    '.h1-ar{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif;font-weight:700;font-size:19pt;line-height:1.2}' +
+    '.pill{display:flex;align-items:center;gap:3mm;margin-top:2.2mm;padding:1.4mm 6mm;border-radius:999px;background:linear-gradient(90deg,#1383AA,#0BA5C9);color:#fff;font-weight:700;font-size:8.4pt;letter-spacing:.12em;box-shadow:0 .6mm 0 #0F7092}' +
+    '.p2 .pill{background:linear-gradient(90deg,#6F7E8C,#97A5B2);box-shadow:0 .6mm 0 #5D6B78}.pill [lang=ar]{letter-spacing:0;font-size:9.4pt}.pill i{width:.3mm;height:4mm;background:rgba(255,255,255,.55)}' +
+    '.to{display:flex;align-items:center;gap:3mm;margin-top:3.6mm;font-size:9.2pt;color:#5b6b75;font-style:italic}.to [lang=ar]{font-style:normal;font-size:9.8pt}.to i{width:7mm;height:.3mm;background:#D5B454}' +
+    '.nm-en{font-family:Fredoka,Montserrat,sans-serif;font-weight:600;font-size:32pt;line-height:1.1;color:#0F5A75;margin-top:.8mm}' +
+    '.nm-ar{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif;font-weight:700;font-size:21pt;line-height:1.2;color:#1d3b4a}' +
+    '.nm-en,.nm-ar{width:100%;white-space:nowrap}.nm-en.s1{font-size:28pt}.nm-en.s2{font-size:24pt}.nm-en.s3{font-size:20pt}.nm-ar.s1{font-size:18pt}.nm-ar.s2{font-size:16pt}.nm-ar.s3{font-size:14pt}' +
+    '.squig{width:70mm;height:3.6mm;margin:1mm 0 2.4mm}' +
+    '.b-en{max-width:205mm;font-size:9.8pt;line-height:1.5;color:#33505e}.b-ar{max-width:205mm;font-size:10.4pt;line-height:1.55;color:#33505e;margin-top:1mm}' +
+    '.b-en b,.b-ar b{color:#0F5A75}' +
+    /* signatures left and right of the island, the sun badge above the sandcastle */
+    '.sig{position:absolute;top:138mm;width:52mm;display:flex;flex-direction:column;align-items:center;gap:.3mm}.sig.l{left:70mm}.sig.r{right:70mm}' +
+    '.sig i{display:block;width:100%;height:10mm;border-bottom:.35mm solid #8a9aa3;margin-bottom:1.4mm}' +
+    '.sig b{font-size:8.4pt;font-weight:700;color:#1d3b4a;letter-spacing:.03em}.sig span{font-size:9pt;color:#5b6b75}' +
+    '.badge{position:absolute;left:50%;top:127mm;width:25mm;height:25mm;margin-left:-12.5mm;transform:rotate(-8deg);filter:drop-shadow(0 .7mm .8mm rgba(0,0,0,.2))}' +
+    '.b-n{font:700 33px Fredoka,Montserrat,Arial,sans-serif;fill:#6B3E00}.b-sup{font-size:13px}' +
+    '.b-p{font:700 7.2px Montserrat,Arial,sans-serif;letter-spacing:2.2px;fill:#7A4A00}' +
+    '.b-a{font:700 8.6px Cairo,Arial,sans-serif;fill:#7A4A00}' +
+    '.p2 .b-n,.p2 .b-p,.p2 .b-a{fill:#33414E}' +
+    '.meta{position:absolute;left:0;right:0;bottom:1.4mm;text-align:center;font-size:6.4pt;letter-spacing:.05em;color:#fff;font-weight:600;text-shadow:0 0 1.2mm rgba(11,94,122,.9)}' +
+    '.nobeach .meta{color:#5b6b75;text-shadow:none;bottom:9mm}' +
+    '@media print{html,body{background:none}.bar{display:none}.sheets{padding:0}.page{margin:0;box-shadow:none}}';
+  const fit = 'function fit(){var w=Math.min(1,(window.innerWidth-16)/(297*96/25.4));document.querySelectorAll(".page").forEach(function(p){p.style.zoom=w<1?w:""})}' +
+    'window.addEventListener("resize",fit);window.addEventListener("beforeprint",function(){document.querySelectorAll(".page").forEach(function(p){p.style.zoom=""})});window.addEventListener("afterprint",fit);fit();' +
+    'function shrink(){document.querySelectorAll(".nm-en,.nm-ar").forEach(function(el){el.style.fontSize="";var pt=parseFloat(getComputedStyle(el).fontSize)*0.75;' +
+      'while(el.scrollWidth>el.clientWidth+1&&pt>11){pt-=1;el.style.fontSize=pt+"pt"}})}shrink();' +
+    'window.onload=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){shrink();setTimeout(function(){window.print()},300)})};';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(certs.length === 1 ? 'Certificate — ' + (certs[0].nameEn || certs[0].nameAr) : 'Best performers — certificates') + '</title>' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@400;600;700&family=Fredoka:wght@500;600;700&family=Montserrat:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">' +
+    '<style>' + css + '</style></head><body' + (art.beach ? '' : ' class="nobeach"') + '>' +
+    '<div class="bar"><button onclick="window.print()">🖨️ Print / طباعة</button><button onclick="window.close()">✕ Close / إغلاق</button></div>' +
+    '<div class="sheets">' + certs.map(page).join('') + '</div><script>' + fit + '<\/script></body></html>';
+}
+/* CERT-END */
+/** Opens the print window at once (so the browser does not block it), then fills it once the sharp logo and the
+    beach drawing (on-demand code files, saved by the app after the first time) are loaded — waiting at most 8 seconds
+    each. Without them it still prints: the small app logo, no drawing. */
+function printPerformerCerts(certs) {
+  if (!certs || !certs.length) return true;
+  const w = window.open('', '_blank');
+  if (!w) return false;
+  w.document.write('<!doctype html><meta charset="utf-8"><title>…</title><p style="font:16px Arial,sans-serif;padding:24px;color:#1d3b4a">Preparing the certificates… · جارٍ تجهيز الشهادات…</p>');
+  w.document.close();
+  const issued = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const get = (file) => (window.HVCore ? Promise.race([HVCore.loadScript(file).catch(() => null), new Promise((ok) => setTimeout(ok, 8000))]) : null);
+  Promise.all([window.HV_LOGO_PRINT ? null : get('vendor/hv-logo-print-1.0.js'), window.HV_BEACH_ART ? null : get('vendor/hv-beach-art-1.1.js')]).then(() => {
+    if (w.closed) return;
+    const sharp = !!window.HV_LOGO_PRINT;
+    const art = { ...(window.HV_BEACH_ART || {}), logo: sharp ? window.HV_LOGO_PRINT : LOGO_LOCKUP };
+    w.document.open(); w.document.write(performerCertHtml(certs, art, issued, !sharp)); w.document.close();
+  });
+  return true;
+}
+/* ---------------------------------------------------------------------
+   Start of the month (days 1-10): CEOs and HR see last month's first and
+   second place of the All employees board on the home page, with one button
+   that prints their certificates. Hidden once printed or marked done.
+   --------------------------------------------------------------------- */
+function CertReminder({ me, data, setPage }) {
+  const { lang, t } = useL();
+  const now = new Date();
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const y = prev.getFullYear(), m = prev.getMonth() + 1;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const ym = y + '-' + pad2(m);
+  const [, setHidden] = useState(0);            // re-render after Done / Print
+  const [res, setRes] = useState(null);         // { ym, metrics, entries, att } — only used for the month it was loaded for
+  const active = ['ceo', 'hr'].includes(me.role) && now.getDate() <= 10 && !certIsDone(ym, me.id);
+  useEffect(() => {
+    if (!active) return;
+    const from = ym + '-01', to = ym + '-' + pad2(new Date(y, m, 0).getDate());
+    let live = true;
+    /* all three must load: without the attendance points the ranking (and the printed certificates) would be wrong */
+    Promise.all([
+      sb.from('kpi_metrics').select('*'),
+      loadKpiEntries(from, to),
+      sb.rpc('kpi_attendance', { p_from: from, p_to: to }),
+    ]).then(([a, b, c]) => { if (live && !a.error && !b.error && !c.error) setRes({ ym, metrics: a.data || [], entries: b.data || [], att: c.data || [] }); });
+    return () => { live = false; };
+  }, [active, ym]);
+  if (!active || !res || res.ym !== ym) return null;
+  const empById = (id) => data.employees.find((e) => e.id === id);
+  const eName = (e) => e ? ((lang === 'ar' ? e.full_name_ar : e.full_name_en) || e.full_name_en) : '—';
+  const boards = buildKpiBoards({ ...res, employees: data.employees, departments: data.departments, nameOf: (id) => eName(empById(id)) });
+  const podium = kpiPodium(boards.company);
+  if (!podium.length) return null;
+  const pending = res.entries.filter((x) => x.status === 'pending' && boards.company.some((b) => b.employee_id === x.employee_id)).length;
+  const mLabel = CERT_MONTHS[lang === 'ar' ? 'ar' : 'en'][m - 1] + ' ' + y;
+  const hide = () => { certSetDone(ym, me.id); setHidden((n) => n + 1); };
+  const print = () => { if (!printPerformerCerts(performerCerts(podium, data.employees, y, m))) return window.alert(t.prPopup); hide(); };
+  const open = () => { setPage('kpi'); setTimeout(() => window.dispatchEvent(new CustomEvent('hv-tour', { detail: { action: 'kpi-certs-' + ym } })), 400); };
+  return (
+    <div data-tour="cert-reminder" className="rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white p-3 text-sm text-slate-800">
+      <p className="font-semibold">🏆 {t.certRemTitle.replace('{m}', mLabel)}</p>
+      <p className="mt-1">{podium.map((p) => (p.place === 1 ? '🥇 ' : '🥈 ') + eName(empById(p.employee_id)) + ' — ' + p.points + ' ' + t.pointsLbl).join('  ·  ')}</p>
+      {pending > 0 && <p className="mt-1 text-xs text-amber-800">⚠️ {t.certPending.replace('{n}', pending).replace('{m}', mLabel)}</p>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Btn size="sm" onClick={print}>🖨️ {podium.length === 1 ? t.certPrintOne : t.certPrintAll.replace('{n}', podium.length)}</Btn>
+        <Btn size="sm" variant="outline" onClick={open}>{t.certRemOpen}</Btn>
+        <Btn size="sm" variant="ghost" onClick={hide}>✓ {t.certRemDone}</Btn>
+      </div>
+    </div>
+  );
+}
+
 function KpiPage({ me, data, toast, audit }) {
   const { lang, t } = useL();
   const isHr = ['ceo', 'hr'].includes(me.role);
@@ -8155,7 +8439,9 @@ function KpiPage({ me, data, toast, audit }) {
   const [boardKind, setBoardKind] = useState('sales');
   const [metrics, setMetrics] = useState([]);
   const [entries, setEntries] = useState(null);
-  const [att, setAtt] = useState([]);          // kpi_attendance() rows for the month
+  const [att, setAtt] = useState(null);        // kpi_attendance() rows for the month (null while loading)
+  const [attErr, setAttErr] = useState(false);  // the attendance points could not be loaded
+  const [mReady, setMReady] = useState(false);  // metrics loaded
   const [form, setForm] = useState(null);
   const [mForm, setMForm] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -8164,13 +8450,13 @@ function KpiPage({ me, data, toast, audit }) {
   const mFirst = month.y + '-' + pad2(month.m) + '-01';
   const mLast = month.y + '-' + pad2(month.m) + '-' + pad2(new Date(month.y, month.m, 0).getDate());
 
-  useEffect(() => { sb.from('kpi_metrics').select('*').order('sort').then(({ data: d }) => setMetrics(d || [])); }, []);
+  useEffect(() => { sb.from('kpi_metrics').select('*').order('sort').then(({ data: d }) => { setMetrics(d || []); setMReady(true); }); }, []);
   useEffect(() => {
-    setEntries(null);
-    sb.from('kpi_entries').select('*').gte('entry_date', mFirst).lte('entry_date', mLast).order('entry_date', { ascending: false })
-      .then(({ data: d }) => setEntries(d || []));
-    setAtt([]);
-    sb.rpc('kpi_attendance', { p_from: mFirst, p_to: mLast }).then(({ data: d }) => setAtt(d || []));
+    let live = true;   // a reply for a month that is no longer on screen is ignored
+    setEntries(null); setAtt(null); setAttErr(false);
+    loadKpiEntries(mFirst, mLast).then(({ data: d, error }) => { if (!live) return; if (error) toast(error.message, 'error'); setEntries(d || []); });
+    sb.rpc('kpi_attendance', { p_from: mFirst, p_to: mLast }).then(({ data: d, error }) => { if (!live) return; setAttErr(!!error); setAtt(d || []); });
+    return () => { live = false; };
   }, [mFirst, reloadKey]);
 
   const eName = (e) => e ? ((lang === 'ar' ? e.full_name_ar : e.full_name_en) || e.full_name_en) : '—';
@@ -8188,39 +8474,22 @@ function KpiPage({ me, data, toast, audit }) {
   const isSalesLead = (e) => isSales(e) && (data.employees.some((x) => x.status === 'active' && x.manager_id === e.id) || /leader|manager|head|supervisor|director/i.test(e.job_title_en || '') || /مدير|قائد|رئيس|مشرف/.test(e.job_title_ar || ''));
   const isSalesRep = (e) => isSales(e) && !isSalesLead(e);
   const catOf = (mt) => (mt && mt.category) || 'sales';
-  /* Sales board: sales-category results for the sales team only.
-     Company board: every active non-exempt employee, every category, plus
-     automatic attendance points (on-time days x the on_time_day metric). */
-  const boards = useMemo(() => {
-    const build = (empFilter, metricFilter, withAttendance) => {
-      const acc = {};
-      const row = (id) => acc[id] = acc[id] || { employee_id: id, points: 0, value: 0, counts: {}, cats: {}, onTime: 0, late: 0 };
-      for (const e of data.employees.filter((x) => x.status === 'active' && empFilter(x))) row(e.id);
-      for (const en of (entries || []).filter((x) => x.status === 'approved')) {
-        const mt = metricById(en.metric_id); const emp = empById(en.employee_id);
-        if (!mt || !emp || emp.status !== 'active' || !empFilter(emp) || !metricFilter(mt)) continue;
-        const a = row(en.employee_id); const p = points(en);
-        a.points = r2(a.points + p); a.value += Number(en.value_egp) || 0;
-        a.counts[mt.code] = (a.counts[mt.code] || 0) + Number(en.quantity);
-        a.cats[catOf(mt)] = r2((a.cats[catOf(mt)] || 0) + p);
-      }
-      const otm = metrics.find((m) => m.code === 'on_time_day' && m.is_active);
-      if (withAttendance && otm) for (const r of att) {
-        const emp = empById(r.employee_id); if (!emp || emp.status !== 'active' || !empFilter(emp)) continue;
-        const a = row(r.employee_id); const p = r2(Number(r.on_time_days) * Number(otm.points_per_unit));
-        a.onTime = Number(r.on_time_days); a.late = Number(r.late_days);
-        a.points = r2(a.points + p); a.cats.attendance = r2((a.cats.attendance || 0) + p);
-      }
-      return Object.values(acc).sort((a, b) => b.points - a.points || eName(empById(a.employee_id)).localeCompare(eName(empById(b.employee_id))));
-    };
-    return {
-      sales: build(isSalesRep, (mt) => catOf(mt) === 'sales', false),
-      company: build((e) => !e.attendance_exempt && !isSalesLead(e), () => true, true),
-    };
-  }, [entries, metrics, att, data.employees, data.departments, lang]);
+  /* the two boards (sales / all employees): buildKpiBoards, shared with the certificates */
+  const boards = useMemo(() => buildKpiBoards({ entries, metrics, att, employees: data.employees, departments: data.departments, nameOf: (id) => eName(empById(id)) }),
+    [entries, metrics, att, data.employees, data.departments, lang]);
   const board = boards[boardKind];
   const salesTeamSize = data.employees.filter((e) => e.status === 'active' && isSalesRep(e)).length;
   const myRank = myEmp ? board.findIndex((b) => b.employee_id === myEmp.id) + 1 : 0;
+  /* best performer certificates: first and second place of the All employees board for the chosen month */
+  const podium = kpiPodium(boards.company);
+  const certs = performerCerts(podium, data.employees, month.y, month.m);
+  const monthOpen = localDay(new Date()) <= mLast;
+  const monthPending = (entries || []).filter((x) => x.status === 'pending' && boards.company.some((b) => b.employee_id === x.employee_id)).length;
+  const certsReady = entries !== null && att !== null && mReady;
+  const printCerts = (list) => {
+    if (!printPerformerCerts(list)) return window.alert(t.prPopup);
+    if (list.length === certs.length) certSetDone(month.y + '-' + pad2(month.m), me.id);   // all printed: the home reminder hides too
+  };
 
   const canApprove = (en) => {
     if (isHr) return true;
@@ -8277,7 +8546,11 @@ function KpiPage({ me, data, toast, audit }) {
 
   /* guide tour (hv-tour.js): 'kpi-tab-<key>' switches to that tab when this person has it */
   useEffect(() => {
-    const on = (e) => { const a = (e.detail && e.detail.action) || ''; if (a.startsWith('kpi-tab-') && tabs.some(([k]) => k === a.slice(8))) setTab(a.slice(8)); };
+    const on = (e) => {
+      const a = (e.detail && e.detail.action) || '';
+      if (a.startsWith('kpi-tab-') && tabs.some(([k]) => k === a.slice(8))) setTab(a.slice(8));
+      if (a.startsWith('kpi-certs')) { setTab('board'); setBoardKind('company'); const mm = /(\d{4})-(\d{2})$/.exec(a); if (mm) setMonth({ y: Number(mm[1]), m: Number(mm[2]) }); }
+    };
     window.addEventListener('hv-tour', on);
     return () => window.removeEventListener('hv-tour', on);
   });
@@ -8315,14 +8588,43 @@ function KpiPage({ me, data, toast, audit }) {
           <p className="text-xs text-slate-500">{boardKind === 'sales' ? t.salesBoardHint : t.companyBoardHint}</p>
           {data.employees.some((e) => e.status === 'active' && isSalesLead(e)) && <p className="text-xs text-slate-400">{t.leadNote}</p>}
           {boardKind === 'sales' && salesTeamSize === 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{t.noSalesTeam}</div>}
-          {board.length > 0 && board[0].points > 0 && (
-            <div className="rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-5 text-white shadow">
-              <p className="text-sm opacity-90">🏆 {t.winner} · {month.m}/{month.y}</p>
-              <p className="text-2xl font-bold">{eName(empById(board[0].employee_id))}</p>
-              <p className="text-sm opacity-90">{board[0].points} {t.pointsLbl}{board[0].value ? ' · ' + money(board[0].value) : ''}</p>
-            </div>
-          )}
+          {board.length > 0 && board[0].points > 0 && (() => {
+            const top = board.filter((b) => b.points === board[0].points);   /* a tie on top: everyone tied is the leader */
+            return (
+              <div className="rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-5 text-white shadow">
+                <p className="text-sm opacity-90">🏆 {t.winner} · {month.m}/{month.y}</p>
+                <p className="text-2xl font-bold">{top.map((b) => eName(empById(b.employee_id))).join(' · ')}</p>
+                <p className="text-sm opacity-90">{board[0].points} {t.pointsLbl}{top.length > 1 ? ' · ' + t.certTie : board[0].value ? ' · ' + money(board[0].value) : ''}</p>
+              </div>
+            );
+          })()}
           {myEmp && myRank > 0 && <p className="text-center text-sm text-slate-600">{t.yourRank}: <b>#{myRank}</b> · {board[myRank - 1].points} {t.pointsLbl}</p>}
+          {boardKind === 'company' && isHr && (
+            <Card tour="kpi-certs" title={'🎖️ ' + t.certTitle}>
+              <p className="text-xs text-slate-500">{t.certHint}</p>
+              {!certsReady ? <Empty text={t.loading} /> : attErr ? <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs text-rose-800">⚠️ {t.certAttErr}</p> : (<>
+              {monthOpen && <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">{t.certNotOver.replace('{d}', mLast)}</p>}
+              {monthPending > 0 && <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">⚠️ {t.certPending.replace('{n}', monthPending).replace('{m}', CERT_MONTHS[lang === 'ar' ? 'ar' : 'en'][month.m - 1] + ' ' + month.y)}</p>}
+              {podium.length === 0 ? <Empty text={t.certNone} /> : (
+                <>
+                  <ul className="mt-1 divide-y divide-slate-100">
+                    {podium.map((p, i) => (
+                      <li key={p.employee_id} className="flex items-center gap-3 py-2.5">
+                        <span className="w-8 text-center text-2xl">{p.place === 1 ? '🥇' : '🥈'}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-slate-800">{eName(empById(p.employee_id))}</p>
+                          <p className="text-xs text-slate-500">{t.certPlace[p.place - 1]} · {p.points} {t.pointsLbl}{podium.filter((x) => x.place === p.place).length > 1 ? ' · ' + t.certTie : ''}</p>
+                        </div>
+                        <Btn size="sm" variant="outline" className="shrink-0" title={t.certOne} aria-label={t.certOne + ' — ' + eName(empById(p.employee_id))} onClick={() => printCerts([certs[i]])}>🖨️<span className="hidden sm:inline">{t.certOne}</span></Btn>
+                      </li>
+                    ))}
+                  </ul>
+                  {podium.length > 1 && <Btn className="mt-2 w-full" onClick={() => printCerts(certs)}>🖨️ {t.certPrintAll.replace('{n}', podium.length)}</Btn>}
+                </>
+              )}
+              </>)}
+            </Card>
+          )}
           <Card title={t.leaderboard}>
             {entries === null ? <Empty text={t.loading} /> : board.length === 0 ? <Empty text={t.noResults} /> : (
               <ul className="divide-y divide-slate-100">
@@ -9803,6 +10105,9 @@ const HV_TOUR_STEPS = [
   { c: 'start', page: 'dashboard', target: 'dash-tiles', roles: HV_TOUR_ADMIN,
     en: ['Dashboard numbers & alerts', 'Active employees, system users, branches and this year\'s holidays at a glance. Below them, contracts, probation periods and employee documents that end within 60 days are listed — red means already expired.'],
     ar: ['أرقام الرئيسية والتنبيهات', 'عدد الموظفين النشطين والمستخدمين والفروع والعطلات الرسمية لهذا العام في لمحة. وتحتها تظهر العقود وفترات الاختبار ومستندات الموظفين التي تنتهي خلال 60 يوماً، واللون الأحمر يعني أنها انتهت بالفعل.'] },
+  { c: 'start', page: 'dashboard', target: 'cert-reminder', roles: ['ceo', 'hr'],
+    en: ['Best performers of last month', 'From the 1st to the 10th of every month, last month\'s first and second place of the All employees board appear here with one button to print their certificates. It hides once the certificates are printed (here or on the leaderboard) or when you tap Done.'],
+    ar: ['أفضل أداء في الشهر الماضي', 'من يوم 1 إلى يوم 10 من كل شهر يظهر هنا المركز الأول والثاني في لوحة «كل الموظفين» للشهر الماضي، مع زر واحد لطباعة شهاداتهم. يختفي بعد طباعة الشهادات (من هنا أو من لوحة المتصدرين) أو عند الضغط على «تم».'] },
   { c: 'start', page: 'profile', target: 'profile-card',
     en: ['My profile', 'Correct your Arabic and English name and your phone, choose your language, then press Save. Your email and role are managed by HR. The version number at the bottom helps when you report a problem.'],
     ar: ['ملفي', 'صحّح اسمك بالعربية والإنجليزية ورقم هاتفك واختر اللغة ثم اضغط حفظ. البريد الإلكتروني والدور تديرهما الموارد البشرية. رقم الإصدار في الأسفل يفيد عند الإبلاغ عن مشكلة.'] },
@@ -9909,6 +10214,9 @@ const HV_TOUR_STEPS = [
   { c: 'kpi', page: 'kpi', target: 'kpi-board', action: 'kpi-tab-board',
     en: ['Leaderboard', 'Choose the month at the top. Sales team ranks the sales results of the sales reps (team leaders and managers are not ranked); All employees adds every category plus automatic attendance points for on-time days. Points per result are set by HR in Metrics & points.'],
     ar: ['لوحة المتصدرين', 'اختر الشهر من الأعلى. «فريق المبيعات» يرتب نتائج مندوبي المبيعات (قادة ومديرو الفريق لا يدخلون الترتيب)، و«كل الموظفين» يجمع كل الفئات مع نقاط حضور تلقائية عن أيام الالتزام بالموعد. نقاط كل نتيجة تحددها الموارد البشرية من «المؤشرات والنقاط».'] },
+  { c: 'kpi', page: 'kpi', target: 'kpi-certs', action: 'kpi-certs', roles: ['ceo', 'hr'],
+    en: ['Best performer certificates', 'On the All employees board, CEOs and HR get the month\'s first and second place with a printable certificate each (A4, the Home Vacation beach design with the logo, gold lines, sun, seagull and island, both languages, certificate number). Choose the month at the top; equal points share the same place. A note warns while the month is still running or results still wait for approval. In the first 10 days of a new month the home page offers last month\'s certificates by itself.'],
+    ar: ['شهادات أفضل أداء', 'في لوحة «كل الموظفين» يظهر للمدير التنفيذي والموارد البشرية المركز الأول والثاني للشهر مع شهادة جاهزة للطباعة لكل فائز (A4 بتصميم هوم فاكيشن البحري: الشعار والخطوط الذهبية والشمس والنورس والجزيرة، باللغتين، برقم شهادة). اختر الشهر من الأعلى؛ النقاط المتساوية تعني المركز نفسه. تظهر ملاحظة إذا لم ينتهِ الشهر بعد أو إذا كانت هناك نتائج بانتظار الاعتماد. وفي الأيام العشرة الأولى من كل شهر تعرض الصفحة الرئيسية شهادات الشهر الماضي تلقائياً.'] },
   { c: 'kpi', page: 'kpi', target: 'kpi-add', action: 'kpi-tab-mine',
     en: ['Log a result', 'Under My results, log what you achieved (a lead, a viewing, a closing … with the deal value when asked). It counts once your manager or HR approves it, and you can delete it while it is pending.'],
     ar: ['تسجيل نتيجة', 'من «نتائجي» سجّل ما حققته (عميل محتمل أو معاينة أو إغلاق… مع قيمة الصفقة عند الطلب). تُحتسب بعد اعتماد مديرك أو الموارد البشرية، ويمكنك حذفها طالما لم تُعتمد.'] },
@@ -10245,6 +10553,7 @@ function App() {
       <PresenceModal live={live} toast={toast} />
       <Shell me={me} page={page} setPage={setPage} onSignOut={() => sb.auth.signOut()}>
         {ready && ['dashboard', 'me', 'kpi'].includes(page) && <EngazReminder me={me} data={data} page={page} setPage={setPage} />}
+        {ready && page === 'dashboard' && ['ceo', 'hr'].includes(me.role) && <CertReminder me={me} data={data} setPage={setPage} />}
         {!ready ? <Empty text={t.loading} />
           : !allowed ? <Card><Empty text={t.noPermission} /></Card>
           : page === 'dashboard' ? (me.role === 'staff' ? <MyPage {...shared} setPage={setPage} /> : <Dashboard {...shared} />)
