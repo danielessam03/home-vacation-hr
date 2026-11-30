@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.74';
+const APP_VERSION = 'v3.75';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -208,6 +208,8 @@ const T = {
     taxiHint: 'When you end the trip you can add every Uber ride with its amount and receipt — and add more later from the trip list.', fareTitle: 'Taxi / Uber cost', fareAsk: 'How much did you pay? (EGP)', fareEvidenceAsk: 'Evidence: receipt photo or screenshot', fareOptional: 'Both are optional. You can add or correct them later from the trip list.',
     fareChoose: 'Attach a photo or screenshot', fareReplace: 'Replace the attached evidence', farePaid: 'Paid', fareNone: 'Amount not entered', fareEvidence: 'Evidence', fareAdd: 'Add amount / receipt', fareTooBig: 'The file is larger than 10 MB.', fareRides: 'rides', fareRide: 'Ride', fareAddRide: 'Add a ride', fareAddPhotos: 'Add photo(s) / screenshots', fareRideAmount: 'Amount (EGP)', fareAnytime: 'A trip with a client can have several Uber rides. Add each ride with its amount and receipt — now, or any time after the trip has ended.', fareRemoveQ: 'Remove this ride?', fareNoRides: 'No rides added yet', fareNoPhoto: 'amount only',
     tripsTab: 'Trips', startTrip: 'Start trip', endTrip: 'End trip', recordPoint: 'Record point',
+    tripManualAdd: 'Add a trip that was not recorded', tripManualTitle: 'Trip not recorded on the phone', tripManualHint: 'For a trip you made without starting it in the app. It counts only after the CEO / HR approves it.', tripDate: 'Trip date', tripTime: 'Time (optional)', tripFrom: 'From', tripTo: 'To', tripKmLbl: 'Kilometres (by road)', tripTaxiAmount: 'Taxi / Uber amount (EGP)', tripManualBadge: 'Manual', tripPending: 'Waiting approval', tripApproved: 'Approved', tripRejected: 'Rejected', tripApprove: 'Approve', tripReject: 'Reject', tripRejectWhy: 'Why is it rejected? (the employee sees this)', tripPendingCard: 'Manual trips waiting for your approval', tripNeedKm: 'Enter the kilometres (or the taxi amount).', tripSubmitted: 'Trip sent — waiting for approval', tripNotCounted: 'not counted until approved', tripFuture: 'The trip date cannot be in the future.',
+    tripPayTitle: 'Trips to pay', tripPayHint: 'Every approved trip in the period with its fuel compensation and taxi fares, per employee — for the accounting. Manual trips still waiting for approval are not included.', tripPayTotal: 'To pay', tripFuelCol: 'Fuel compensation', tripTaxiCol: 'Taxi / Uber', tripsN: 'Trips', tripPayNoRows: 'No approved trips in this period.', tripPayExcluded: 'manual trip(s) waiting for approval — not included', tripSource: 'Recorded', tripSourceApp: 'Phone (GPS)', tripShow: 'Show', prSigAcc: 'Accountant', prSigCeo: 'CEO',
     fuelRules: 'Personal car — fuel compensation', fuelRulesHint: 'A trip by personal car is compensated from the fuel price on the day of the trip: price of benzine 92 (EGP per litre) × kilometres ÷ the divisor. Daniel set the divisor to 7 (most cars use about 7 litres per 100 km). Keep the price list current: add a line with the date whenever the government changes the price — older trips keep the price of their own day.',
     fuelDivisor: 'Divisor', fuelPrice: 'Benzine 92 (EGP / litre)', fuelFrom: 'From date', fuelAddPrice: 'Add a price', fuelPreview: 'Example: a 10 km trip today = {x}', fuelComp: 'Fuel compensation', fuelNoPrice: 'No fuel price for this date — HR adds it in Attendance → Rules', fuelCompHint: '{p} × {km} km ÷ {d}',
     tripPurpose: 'Trip purpose (client / site)', openTripLbl: 'Trip in progress', pointsN: 'points',
@@ -488,6 +490,8 @@ const T = {
     taxiHint: 'عند إنهاء المشوار يمكنك إضافة كل رحلة أوبر بمبلغها وإيصالها — وإضافة المزيد لاحقاً من قائمة المشاوير.', fareTitle: 'تكلفة التاكسي / أوبر', fareAsk: 'كم دفعت؟ (جنيه)', fareEvidenceAsk: 'الإثبات: صورة الإيصال أو لقطة شاشة', fareOptional: 'الاثنان اختياريان. يمكنك إضافتهما أو تعديلهما لاحقاً من قائمة المشاوير.',
     fareChoose: 'إرفاق صورة أو لقطة شاشة', fareReplace: 'استبدال الإثبات المرفق', farePaid: 'المدفوع', fareNone: 'لم يُدخل المبلغ', fareEvidence: 'الإثبات', fareAdd: 'إضافة المبلغ / الإيصال', fareTooBig: 'الملف أكبر من 10 ميجابايت.', fareRides: 'مشاوير', fareRide: 'مشوار', fareAddRide: 'إضافة مشوار', fareAddPhotos: 'إضافة صور / لقطات شاشة', fareRideAmount: 'المبلغ (جنيه)', fareAnytime: 'المشوار مع العميل قد يضم عدة رحلات أوبر. أضف كل رحلة بمبلغها وإيصالها — الآن أو في أي وقت بعد انتهاء المشوار.', fareRemoveQ: 'حذف هذه الرحلة؟', fareNoRides: 'لم تُضف رحلات بعد', fareNoPhoto: 'مبلغ فقط',
     tripsTab: 'المشاوير', startTrip: 'بدء مشوار', endTrip: 'إنهاء المشوار', recordPoint: 'تسجيل نقطة',
+    tripManualAdd: 'إضافة مشوار لم يُسجَّل', tripManualTitle: 'مشوار لم يُسجَّل على الهاتف', tripManualHint: 'لمشوار قمت به دون بدئه في التطبيق. لا يُحتسب إلا بعد اعتماد المدير التنفيذي / الموارد البشرية.', tripDate: 'تاريخ المشوار', tripTime: 'الوقت (اختياري)', tripFrom: 'من', tripTo: 'إلى', tripKmLbl: 'الكيلومترات (بالطريق)', tripTaxiAmount: 'مبلغ التاكسي / أوبر (جنيه)', tripManualBadge: 'يدوي', tripPending: 'بانتظار الاعتماد', tripApproved: 'معتمد', tripRejected: 'مرفوض', tripApprove: 'اعتماد', tripReject: 'رفض', tripRejectWhy: 'سبب الرفض؟ (يراه الموظف)', tripPendingCard: 'مشاوير يدوية بانتظار اعتمادك', tripNeedKm: 'أدخل الكيلومترات (أو مبلغ التاكسي).', tripSubmitted: 'أُرسل المشوار — بانتظار الاعتماد', tripNotCounted: 'لا يُحتسب قبل الاعتماد', tripFuture: 'لا يمكن أن يكون تاريخ المشوار في المستقبل.',
+    tripPayTitle: 'المشاوير المستحقة الدفع', tripPayHint: 'كل مشوار معتمد في الفترة مع تعويض البنزين وأجرة التاكسي لكل موظف — للحسابات. المشاوير اليدوية التي لم تُعتمد بعد غير مشمولة.', tripPayTotal: 'المستحق', tripFuelCol: 'تعويض البنزين', tripTaxiCol: 'تاكسي / أوبر', tripsN: 'المشاوير', tripPayNoRows: 'لا مشاوير معتمدة في هذه الفترة.', tripPayExcluded: 'مشوار يدوي بانتظار الاعتماد — غير مشمول', tripSource: 'التسجيل', tripSourceApp: 'الهاتف (GPS)', tripShow: 'عرض', prSigAcc: 'المحاسب', prSigCeo: 'المدير التنفيذي',
     fuelRules: 'السيارة الشخصية — تعويض البنزين', fuelRulesHint: 'مشوار السيارة الشخصية يُعوَّض من سعر البنزين يوم المشوار: سعر بنزين 92 (جنيه لليتر) × الكيلومترات ÷ المقسوم عليه. حدده دانيال بـ 7 (معظم السيارات تستهلك نحو 7 لتر لكل 100 كم). حدّث قائمة الأسعار: أضف سطرًا بالتاريخ كلما غيّرت الحكومة السعر — المشاوير القديمة تحتفظ بسعر يومها.',
     fuelDivisor: 'المقسوم عليه', fuelPrice: 'بنزين 92 (جنيه / لتر)', fuelFrom: 'من تاريخ', fuelAddPrice: 'إضافة سعر', fuelPreview: 'مثال: مشوار 10 كم اليوم = {x}', fuelComp: 'تعويض البنزين', fuelNoPrice: 'لا يوجد سعر بنزين لهذا التاريخ — تضيفه الموارد البشرية في الحضور ← القواعد', fuelCompHint: '{p} × {km} كم ÷ {d}',
     tripPurpose: 'سبب المشوار (عميل / موقع)', openTripLbl: 'مشوار جارٍ', pointsN: 'نقاط',
@@ -3117,7 +3121,7 @@ function AttendancePage({ me, data, refresh, toast, audit, live, initialTab }) {
       </div>
       {tab === 'checkin' && <CheckInTab me={me} myEmp={myEmp} data={data} toast={toast} live={live} />}
       {tab === 'live' && <LiveBoardTab data={data} />}
-      {tab === 'trips' && <TripsTab me={me} myEmp={myEmp} data={data} toast={toast} eName={eName} admin={admin} live={live} />}
+      {tab === 'trips' && <TripsTab me={me} myEmp={myEmp} data={data} toast={toast} audit={audit} eName={eName} admin={['ceo', 'hr', 'accountant'].includes(me.role)} isHr={isHr} live={live} />}
       {tab === 'review' && <ReviewTab me={me} data={data} toast={toast} audit={audit} eName={eName} isHr={isHr} missingSignal={missingSignal} />}
       {tab === 'lock' && <LockTab me={me} data={data} toast={toast} audit={audit} />}
       {tab === 'exceptions' && <ExceptionsTab me={me} myEmp={myEmp} data={data} toast={toast} audit={audit} eName={eName} admin={admin} isHr={isHr} />}
@@ -3850,8 +3854,10 @@ const fuelPriceOn = (policy, day) => {
   return list.length ? Number(list[0].price) : 0;
 };
 const tripKmOf = (tr) => (tr.manual_km != null ? Number(tr.manual_km) : tr.distance_km != null ? Number(tr.distance_km) : 0);
+const tripCounts = (tr) => tr.approval_status !== 'pending' && tr.approval_status !== 'rejected';   // a manual trip (migration_071) counts only once the CEO/HR approved it
+const tripFare = (tr) => (tripCounts(tr) ? Number(tr.fare_egp) || 0 : 0);
 const tripComp = (tr, policy) => {
-  if (tr.transport !== 'personal_car' || tr.status !== 'closed') return 0;
+  if (tr.transport !== 'personal_car' || tr.status !== 'closed' || !tripCounts(tr)) return 0;
   const price = fuelPriceOn(policy, localDay(tr.started_at));
   return r2(price * tripKmOf(tr) / (Number(policy.divisor) || 7));
 };
@@ -4078,8 +4084,8 @@ function TripMapModal({ trip, title, data, onClose, onLabels }) {
     </Modal>
   );
 }
-function TripsTab({ me, myEmp, data, toast, eName, admin, live }) {
-  const { t } = useL();
+function TripsTab({ me, myEmp, data, toast, audit, eName, admin, isHr, live }) {
+  const { lang, t } = useL();
   const [open, setOpen] = useState(undefined);   // undefined = loading
   const [trips, setTrips] = useState([]);
   const [purpose, setPurpose] = useState('');
@@ -4089,6 +4095,15 @@ function TripsTab({ me, myEmp, data, toast, eName, admin, live }) {
   const [showEmp, setShowEmp] = useState('');
   const [mapTrip, setMapTrip] = useState(null);     // trip whose map is open
   const fileRef = useRef(null);
+  /* manual trips (migration_071): added by hand, counted only after the CEO/HR approves */
+  const [manual, setManual] = useState(null);       // the form of a trip that was not recorded
+  const [pending, setPending] = useState([]);       // CEO/HR: manual trips waiting (any month)
+  const [reject, setReject] = useState(null);       // { tr, note }
+  /* trips to pay (accounting): a period, per-employee totals, Excel + print */
+  const first = todayISO().slice(0, 8) + '01';
+  const [payFrom, setPayFrom] = useState(first);
+  const [payTo, setPayTo] = useState(todayISO());
+  const [pay, setPay] = useState(null);
 
   const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
 
@@ -4098,6 +4113,7 @@ function TripsTab({ me, myEmp, data, toast, eName, admin, live }) {
       setOpen(o || null);
       const { data: list } = await sb.from('trips').select('*').gte('started_at', monthStart.toISOString()).order('started_at', { ascending: false });
       setTrips(list || []);
+      if (isHr) { const { data: pend } = await sb.from('trips').select('*').eq('approval_status', 'pending').order('started_at', { ascending: false }); setPending(pend || []); }
     })();
   }, [myEmp.id]);
 
@@ -4105,7 +4121,7 @@ function TripsTab({ me, myEmp, data, toast, eName, admin, live }) {
   const chainKm = (pts) => { let s = 0; for (let i = 1; i < pts.length; i++) s += haversineKm(pts[i-1].lat, pts[i-1].lng, pts[i].lat, pts[i].lng); return Math.round(s * 100) / 100; };
   const trIcon = (tr) => (TRIP_TRANSPORT.find((x) => x[0] === tr.transport) || ['', ''])[1];
   const trLabel = (tr) => tr.transport ? t.transportKinds[tr.transport] : '';
-  const fareSum = (list) => list.reduce((s, x) => s + (Number(x.fare_egp) || 0), 0);
+  const fareSum = (list) => list.reduce((s, x) => s + tripFare(x), 0);
   const fuel = fuelPolicyOf(data.settings);
   const compSum = (list) => compSumOf(list, fuel);
   const sumLbl = (list) => (fareSum(list) ? ' · 🚕 ' + money(fareSum(list)) : '') + (compSum(list) ? ' · 🚗 ' + money(compSum(list)) : '');
@@ -4220,6 +4236,90 @@ function TripsTab({ me, myEmp, data, toast, eName, admin, live }) {
     });
   };
 
+  /* a trip that was not recorded on the phone: date, purpose, transport, from / to, km, taxi amount.
+     The database closes it, marks it pending (approved at once when the CEO/HR adds it) — trips_manual_guard. */
+  const newManual = () => setManual({ date: todayISO(), time: '', purpose: '', transport: '', from: '', to: '', km: '', amount: '', notes: '' });
+  async function saveManual() {
+    const m = manual;
+    if (!m.date) return toast(t.tripDate, 'error');
+    if (m.date > todayISO()) return toast(t.tripFuture, 'error');
+    if (!m.transport) return toast(t.chooseTransport, 'error');
+    const km = amountOf(m.km), amt = m.transport === 'taxi' ? amountOf(m.amount) : null;
+    if (!(km > 0) && !(amt > 0)) return toast(t.tripNeedKm, 'error');
+    const at = new Date(m.date + 'T' + (m.time || '12:00') + ':00');
+    setBusy(true);
+    const rec = amt != null ? [{ id: 'manual-' + Date.now(), path: null, amount: amt, note: 'manual', at: new Date().toISOString(), by: me.id }] : [];
+    const { data: row, error } = await sb.from('trips').insert({
+      employee_id: myEmp.id, source: 'manual', purpose: m.purpose || null, transport: m.transport,
+      started_at: at.toISOString(), ended_at: at.toISOString(), status: 'closed', waypoints: [],
+      manual_km: km > 0 ? km : null, from_place: m.from.trim() || null, to_place: m.to.trim() || null, notes: m.notes.trim() || null,
+      fare_egp: amt, receipts: rec,
+    }).select().single();
+    setBusy(false);
+    if (error) return toast(error.message.includes('MANUAL_TRIP') ? t.tripNeedKm : error.message, 'error');
+    setManual(null);
+    setTrips((prev) => [row, ...prev].sort((a, b) => b.started_at.localeCompare(a.started_at)));
+    if (audit) audit('trip_manual', 'trips', row.id, null, { date: m.date, transport: m.transport, km, amount: amt, approval: row.approval_status });
+    toast(row.approval_status === 'approved' ? t.saved : t.tripSubmitted);
+  }
+  /* CEO/HR decision (trip_review, migration_071): a rejection needs a note the employee will see */
+  async function review(tr, decision, note) {
+    const { data: row, error } = await sb.rpc('trip_review', { p_id: tr.id, p_decision: decision, p_note: note || null });
+    if (error) return toast(error.message.includes('REVIEW_NOTE') ? t.tripRejectWhy : error.message, 'error');
+    patch(row); setPending((p) => p.filter((x) => x.id !== row.id)); setReject(null);
+    if (audit) audit('trip_' + decision, 'trips', row.id, { approval: tr.approval_status }, { approval: row.approval_status, note: row.review_note });
+    toast(t.saved);
+  }
+  /* where a trip went, in one line: manual from → to, or the first / last named GPS point */
+  const placeOf = (tr) => {
+    if (tr.source === 'manual') return [tr.from_place, tr.to_place].filter(Boolean).join(' → ');
+    const w = tr.waypoints || []; const a = w[0], b = w[w.length - 1];
+    return a && a.label ? a.label + (b && b.label && b.label !== a.label ? ' → ' + b.label : '') : '';
+  };
+  /* trips to pay: every closed, counted trip in the period (RLS: CEO/HR/accountant see everyone) */
+  async function loadPay() {
+    if (!payFrom || !payTo || payFrom > payTo) return;
+    setBusy(true);
+    const end = new Date(payTo + 'T00:00:00'); end.setDate(end.getDate() + 1);
+    const { data: list, error } = await sb.from('trips').select('*').eq('status', 'closed').gte('started_at', new Date(payFrom + 'T00:00:00').toISOString()).lt('started_at', end.toISOString()).order('started_at');
+    setBusy(false);
+    if (error) return toast(error.message, 'error');
+    const all = list || [];
+    const rows = all.filter(tripCounts).map((tr) => {
+      const emp = data.employees.find((e) => e.id === tr.employee_id); const fuelC = tripComp(tr, fuel), taxi = tripFare(tr);
+      return { tr, name: eName(emp), code: emp ? emp.employee_code : '', km: tripKmOf(tr), fuel: fuelC, taxi, total: r2(fuelC + taxi) };
+    });
+    const byE = {};
+    for (const r of rows) { const k = r.tr.employee_id; const e = byE[k] = byE[k] || { id: k, name: r.name, code: r.code, n: 0, km: 0, fuel: 0, taxi: 0, total: 0 }; e.n++; e.km += r.km; e.fuel = r2(e.fuel + r.fuel); e.taxi = r2(e.taxi + r.taxi); e.total = r2(e.total + r.total); }
+    const perEmp = Object.values(byE).sort((a, b) => a.name.localeCompare(b.name));
+    const sum = (k) => r2(rows.reduce((s, r) => s + r[k], 0));
+    setPay({ rows, perEmp, km: sum('km'), fuel: sum('fuel'), taxi: sum('taxi'), total: sum('total'), excluded: all.filter((x) => x.approval_status === 'pending').length });
+  }
+  function exportPay() {
+    try {
+      const sum = pay.perEmp.map((r) => ({ [t.selectEmployee]: r.name, [t.empCode]: r.code, [t.tripsN]: r.n, [t.km]: r2(r.km), [t.tripFuelCol]: r.fuel, [t.tripTaxiCol]: r.taxi, [t.tripPayTotal]: r.total }));
+      const det = pay.rows.map((r) => ({ [t.date]: localDay(r.tr.started_at), [t.selectEmployee]: r.name, [t.empCode]: r.code, [t.tripPurpose]: r.tr.purpose || '', [t.transportLbl]: r.tr.transport ? t.transportKinds[r.tr.transport] : '', [t.tripFrom + ' → ' + t.tripTo]: placeOf(r.tr), [t.km]: r2(r.km), [t.tripFuelCol]: r.fuel, [t.tripTaxiCol]: r.taxi, [t.tripPayTotal]: r.total, [t.tripSource]: r.tr.source === 'manual' ? t.tripManualBadge : t.tripSourceApp }));
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.json_to_sheet(sum); ws1['!cols'] = Object.keys(sum[0] || {}).map((k) => ({ wch: Math.max(12, Math.min(28, k.length + 2)) }));
+      XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+      const ws2 = XLSX.utils.json_to_sheet(det); ws2['!cols'] = Object.keys(det[0] || {}).map((k) => ({ wch: Math.max(12, Math.min(30, k.length + 2)) }));
+      XLSX.utils.book_append_sheet(wb, ws2, 'Trips');
+      XLSX.writeFile(wb, 'HomeVacation-Trips-' + payFrom + '_' + payTo + '.xlsx');
+    } catch (e) { toast(e.message, 'error'); }
+  }
+  function printPay() {
+    const sumHead = [t.selectEmployee, t.tripsN, t.km, t.tripFuelCol, t.tripTaxiCol, t.tripPayTotal];
+    const sumRows = pay.perEmp.map((r) => [r.name, r.n, r.km.toFixed(1), money(r.fuel), money(r.taxi), { v: money(r.total), c: 'good' }]);
+    const total = [t.totalLbl, pay.rows.length, pay.km.toFixed(1), money(pay.fuel), money(pay.taxi), { v: money(pay.total), c: 'good' }];
+    const head = [t.date, t.selectEmployee, t.tripPurpose, t.transportLbl, t.tripFrom + ' → ' + t.tripTo, t.km, t.tripFuelCol, t.tripTaxiCol, t.tripPayTotal];
+    const body = pay.rows.map((r) => [localDay(r.tr.started_at), r.name, (r.tr.purpose || '') + (r.tr.source === 'manual' ? ' ✍️' : ''), r.tr.transport ? t.transportKinds[r.tr.transport] : '', placeOf(r.tr), r.km.toFixed(1), r.fuel ? money(r.fuel) : '', r.taxi ? money(r.taxi) : '', { v: money(r.total), c: 'good' }]);
+    const ok = printReport({ title: t.tripPayTitle, subtitle: payFrom + ' → ' + payTo, company: data.settings.company, rtl: lang === 'ar', landscape: true,
+      tiles: [{ label: t.tripsN, v: pay.rows.length }, { label: t.km, v: pay.km.toFixed(1) }, { label: t.tripFuelCol, v: money(pay.fuel) }, { label: t.tripTaxiCol, v: money(pay.taxi) }, { label: t.tripPayTotal, v: money(pay.total), c: 'good' }],
+      sections: [{ title: t.tripPayTotal + ' — ' + t.employees, head: sumHead, rows: sumRows, total }, { title: t.tripsN, head, rows: body }],
+      signatures: [t.prSigHr, t.prSigAcc, t.prSigCeo], printedBy: (lang === 'ar' ? me.full_name_ar : me.full_name_en) || me.full_name_en || me.email });
+    if (!ok) window.alert(t.prPopup);
+  }
+
   const mine = trips.filter((x) => x.employee_id === myEmp.id);
   const others = trips.filter((x) => x.employee_id !== myEmp.id);
   const byEmp = {};
@@ -4229,17 +4329,30 @@ function TripsTab({ me, myEmp, data, toast, eName, admin, live }) {
     <li className="flex items-center justify-between gap-2 py-2.5 text-sm">
       <div className="min-w-0">
         <p className="truncate font-semibold text-slate-800">{trIcon(tr)} {tr.purpose || '—'}</p>
-        <p className="text-xs text-slate-500">{localDay(tr.started_at)} · {fmtTime(tr.started_at)}{tr.ended_at ? '–' + fmtTime(tr.ended_at) : ''}{trLabel(tr) ? ' · ' + trLabel(tr) : ''}</p>
+        <p className="text-xs text-slate-500">{localDay(tr.started_at)} · {fmtTime(tr.started_at)}{tr.ended_at && tr.source !== 'manual' ? '–' + fmtTime(tr.ended_at) : ''}{trLabel(tr) ? ' · ' + trLabel(tr) : ''}</p>
+        {tr.source === 'manual' && (
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
+            <Badge>✍️ {t.tripManualBadge}</Badge>
+            {tr.approval_status === 'pending' && <Badge tone="amber">⏳ {t.tripPending}</Badge>}
+            {tr.approval_status === 'approved' && <Badge tone="green">✓ {t.tripApproved}</Badge>}
+            {tr.approval_status === 'rejected' && <Badge tone="red">✗ {t.tripRejected}{tr.review_note ? ' — ' + tr.review_note : ''}</Badge>}
+            {(tr.from_place || tr.to_place) && <span className="text-slate-500">{tr.from_place || '?'} → {tr.to_place || '?'}</span>}
+            {tr.notes && <span className="text-slate-400">({tr.notes})</span>}
+            {isHr && tr.approval_status === 'pending' && <>
+              <button className="font-semibold text-emerald-700 underline" onClick={() => review(tr, 'approved')}>✅ {t.tripApprove}</button>
+              <button className="font-semibold text-rose-700 underline" onClick={() => setReject({ tr, note: '' })}>❌ {t.tripReject}</button>
+            </>}
+          </p>)}
         {(tr.waypoints || []).length > 0 && (() => { const w = tr.waypoints, a = w[0], b = w[w.length - 1]; return (
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
             <button className="font-semibold text-brand-700 underline" onClick={() => setMapTrip(tr)}>🗺️ {t.tripMap} · {w.length} {t.pointsN}</button>
             {a.label && <span className="truncate">{a.label}{w.length > 1 && b.label && b.label !== a.label ? ' → ' + b.label : ''}</span>}
           </p>); })()}
-        {tr.transport === 'personal_car' && tr.status === 'closed' && (() => { const price = fuelPriceOn(fuel, localDay(tr.started_at)); return (
+        {tr.transport === 'personal_car' && tr.status === 'closed' && tripCounts(tr) && (() => { const price = fuelPriceOn(fuel, localDay(tr.started_at)); return (
           <p className="mt-1 text-xs">
             {price > 0 ? <><span className="font-semibold text-slate-700">⛽ {t.fuelComp}: {money(tripComp(tr, fuel))}</span> <span className="text-slate-400">({t.fuelCompHint.replace('{p}', String(price)).replace('{km}', tripKm(tr).toFixed(1)).replace('{d}', String(Number(fuel.divisor) || 7))})</span></> : <span className="text-amber-700">⛽ {t.fuelNoPrice}</span>}
           </p>); })()}
-        {tr.transport === 'taxi' && (() => { const rides = ridesOf(tr); const canEdit = (own || admin) && tr.status === 'closed'; return (
+        {tr.transport === 'taxi' && (() => { const rides = ridesOf(tr); const canEdit = (own || isHr) && tr.status === 'closed'; return (
           <div className="mt-1 text-xs">
             <p className="flex flex-wrap items-center gap-2">
               {tr.fare_egp != null ? <span className="font-semibold text-slate-700">{t.farePaid}: {money(tr.fare_egp)}</span> : <span className="text-slate-400">{t.fareNone}</span>}
@@ -4297,7 +4410,21 @@ function TripsTab({ me, myEmp, data, toast, eName, admin, live }) {
             <Btn size="lg" disabled={busy} onClick={start}>🚗 {busy ? t.gettingLoc : t.startTrip}</Btn>
           </div>
         )}
+        {open !== undefined && <button className="mt-3 w-full text-center text-xs font-semibold text-brand-700 underline" onClick={newManual}>✍️ {t.tripManualAdd}</button>}
       </Card>
+
+      {isHr && pending.length > 0 && (
+        <Card tour="trip-pending" title={'⏳ ' + t.tripPendingCard + ' (' + pending.length + ')'}>
+          <ul className="divide-y divide-slate-100">
+            {pending.map((tr) => (
+              <li key={tr.id} className="py-1">
+                <p className="pt-1.5 text-xs font-bold text-slate-700">{eName(data.employees.find((e) => e.id === tr.employee_id))}</p>
+                <ul><TripRow tr={tr} own={tr.employee_id === myEmp.id} /></ul>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card title={t.tripsTab + ' — ' + t.thisMonth + ' (' + t.totalKm + ': ' + mine.reduce((s, x) => s + tripKm(x), 0).toFixed(1) + ' ' + t.km + sumLbl(mine) + ')'}>
         {mine.length === 0 ? <Empty text={t.noData} /> : (
@@ -4321,11 +4448,78 @@ function TripsTab({ me, myEmp, data, toast, eName, admin, live }) {
         </Card>
       )}
 
+      {admin && (
+        <Card tour="trip-pay" title={'💰 ' + t.tripPayTitle}>
+          <p className="mb-2 text-xs text-slate-500">{t.tripPayHint}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input type="date" className="w-auto" value={payFrom} onChange={(e) => setPayFrom(e.target.value)} />
+            <Input type="date" className="w-auto" value={payTo} onChange={(e) => setPayTo(e.target.value)} />
+            <Btn variant="soft" disabled={busy} onClick={loadPay}>🔍 {t.tripShow}</Btn>
+            {pay && pay.rows.length > 0 && <><Btn variant="soft" onClick={exportPay}>📊 {t.exportExcel}</Btn><Btn variant="soft" onClick={printPay}>🖨 {t.print}</Btn></>}
+          </div>
+          {pay && (pay.rows.length === 0 ? <div className="mt-2"><Empty text={t.tripPayNoRows} /></div> : (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="text-xs text-slate-500"><th className="py-1 text-start">{t.selectEmployee}</th><th className="text-start">{t.tripsN}</th><th className="text-start">{t.km}</th><th className="text-start">{t.tripFuelCol}</th><th className="text-start">{t.tripTaxiCol}</th><th className="text-start">{t.tripPayTotal}</th></tr></thead>
+                <tbody>
+                  {pay.perEmp.map((r) => <tr key={r.id} className="border-t border-slate-100"><td className="py-1.5 font-semibold text-slate-800">{r.name}</td><td>{r.n}</td><td>{r.km.toFixed(1)}</td><td>{money(r.fuel)}</td><td>{money(r.taxi)}</td><td className="font-bold text-emerald-700">{money(r.total)}</td></tr>)}
+                  <tr className="border-t-2 border-slate-300 font-bold"><td className="py-1.5">{t.totalLbl}</td><td>{pay.rows.length}</td><td>{pay.km.toFixed(1)}</td><td>{money(pay.fuel)}</td><td>{money(pay.taxi)}</td><td className="text-emerald-700">{money(pay.total)}</td></tr>
+                </tbody>
+              </table>
+            </div>))}
+          {pay && pay.excluded > 0 && <p className="mt-2 text-xs font-semibold text-amber-700">⏳ {pay.excluded} {t.tripPayExcluded}</p>}
+        </Card>
+      )}
+
       {mapTrip && <TripMapModal trip={mapTrip} data={data}
         title={(mapTrip.employee_id === myEmp.id ? '' : eName(data.employees.find((e) => e.id === mapTrip.employee_id)) + ' · ') + localDay(mapTrip.started_at) + (mapTrip.purpose ? ' · ' + mapTrip.purpose : '')}
         onClose={() => setMapTrip(null)}
         onLabels={(row) => { patch(row); if (open && open.id === row.id) setOpen(row); setMapTrip(row); }} />}
 
+      <Modal open={!!manual} onClose={() => !busy && setManual(null)} title={'✍️ ' + t.tripManualTitle}>
+        {manual && (
+          <div className="space-y-3">
+            <p className="text-xs text-slate-500">{t.tripManualHint}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={t.tripDate}><Input type="date" max={todayISO()} value={manual.date} onChange={(e) => setManual({ ...manual, date: e.target.value })} /></Field>
+              <Field label={t.tripTime}><Input type="time" value={manual.time} onChange={(e) => setManual({ ...manual, time: e.target.value })} /></Field>
+            </div>
+            <Input placeholder={t.tripPurpose} value={manual.purpose} onChange={(e) => setManual({ ...manual, purpose: e.target.value })} />
+            <div>
+              <p className="mb-1.5 text-xs font-semibold text-slate-600">{t.transportLbl}</p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {TRIP_TRANSPORT.map(([k, icon]) => (
+                  <button key={k} type="button" onClick={() => setManual({ ...manual, transport: k })}
+                    className={cx('rounded-xl border-2 px-1 py-2 text-center text-xs font-semibold transition', manual.transport === k ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300')}>
+                    <span className="block text-xl leading-none">{icon}</span><span className="mt-1 block leading-tight">{t.transportKinds[k]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={t.tripFrom}><Input value={manual.from} onChange={(e) => setManual({ ...manual, from: e.target.value })} /></Field>
+              <Field label={t.tripTo}><Input value={manual.to} onChange={(e) => setManual({ ...manual, to: e.target.value })} /></Field>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={t.tripKmLbl}><Input type="number" inputMode="decimal" min="0" step="0.1" value={manual.km} onChange={(e) => setManual({ ...manual, km: e.target.value })} /></Field>
+              {manual.transport === 'taxi' && <Field label={t.tripTaxiAmount}><Input type="number" inputMode="decimal" min="0" step="0.5" value={manual.amount} onChange={(e) => setManual({ ...manual, amount: e.target.value })} /></Field>}
+            </div>
+            {manual.transport === 'personal_car' && Number(manual.km) > 0 && <p className="text-xs text-slate-600">⛽ {t.fuelComp}: <b>{money(tripComp({ transport: 'personal_car', status: 'closed', started_at: manual.date + 'T12:00:00', manual_km: Number(manual.km) }, fuel))}</b>{isHr ? '' : ' · ' + t.tripNotCounted}</p>}
+            {manual.transport === 'with_someone' && <p className="text-xs text-slate-500">{t.withSomeoneHint}</p>}
+            <Input placeholder={t.notes} value={manual.notes} onChange={(e) => setManual({ ...manual, notes: e.target.value })} />
+            <Btn className="w-full" size="lg" disabled={busy} onClick={saveManual}>{busy ? t.loading : isHr ? t.save : '📨 ' + t.tripManualAdd}</Btn>
+          </div>
+        )}
+      </Modal>
+      <Modal open={!!reject} onClose={() => setReject(null)} title={'❌ ' + t.tripReject}>
+        {reject && (
+          <div className="space-y-3">
+            <p className="text-sm text-slate-700">{eName(data.employees.find((e) => e.id === reject.tr.employee_id))} · {localDay(reject.tr.started_at)} · {reject.tr.purpose || '—'}</p>
+            <Field label={t.tripRejectWhy}><Input value={reject.note} onChange={(e) => setReject({ ...reject, note: e.target.value })} /></Field>
+            <Btn className="w-full !bg-rose-600 hover:!bg-rose-700" disabled={!reject.note.trim()} onClick={() => review(reject.tr, 'rejected', reject.note)}>❌ {t.tripReject}</Btn>
+          </div>
+        )}
+      </Modal>
       <Modal open={!!fare} onClose={() => !busy && setFare(null)} title={'🚕 ' + t.fareTitle}>
         {fare && (
           <div className="space-y-3">
@@ -10157,8 +10351,11 @@ const HV_TOUR_STEPS = [
     en: ['Live session & breaks', 'Checking in opens a live work session. If you are idle for a while you are asked "Are you still working?" — confirm with a live selfie; no answer puts you on break automatically. Use Start break for your break and press Resume work when you are back — one tap, no selfie; the button is on the break card itself and in the pop-up. After an automatic break (no answer) a selfie is asked first; if you cannot take one, "Resume without it" works and HR sees that on the day. Minutes over the daily break allowance are deducted.'],
     ar: ['جلسة العمل والاستراحات', 'تسجيل الحضور يفتح جلسة عمل. إذا لم يكن هناك نشاط لفترة يظهر سؤال «هل ما زلت تعمل؟» فأكّد بصورة سيلفي، وإن لم ترد تُسجَّل استراحة تلقائياً. استخدم «بدء استراحة» لاستراحتك واضغط «استئناف العمل» عند عودتك — ضغطة واحدة بلا سيلفي؛ الزر على بطاقة الاستراحة نفسها وفي النافذة المنبثقة. بعد الاستراحة التلقائية (عدم الرد) يُطلب سيلفي أولاً، وإن تعذّر فزر «استأنف بدونها» يعمل وتراه الموارد البشرية في اليوم. ما يزيد عن رصيد الاستراحة اليومي يُخصم.'] },
   { c: 'att', page: 'attendance', target: 'trip-start', action: 'att-tab-trips',
-    en: ['Trips outside the office', 'A trip by personal car earns fuel compensation — the benzine 92 price of that day × kilometres ÷ 7 — shown on the trip and in the month totals. Write the purpose (client / site), choose how you are going (personal car, company car, taxi / Uber, or with someone — a colleague\'s or the client\'s car, recorded but without compensation) and press Start trip. Record points on the way and End trip when you are back. Every trip has a 🗺️ Map: the start, every recorded point and the end as named pins (the branch, or the street / area), the road route between them as a car drives (OpenStreetMap routing) with the kilometres of each leg — these road kilometres are the trip\'s distance and the basis of the compensation — that day\'s app check-in / out with their locations, and a link that opens the whole route in Google Maps. For a taxi / Uber trip add every ride with its amount and receipt photo — one trip with a client may hold several rides — when you end the trip or any time later from the list (+ Add a ride). Kilometres are calculated from GPS, and no idle prompts appear while a trip is open.'],
-    ar: ['المشاوير خارج المكتب', 'مشوار السيارة الشخصية له تعويض بنزين — سعر بنزين 92 في يومه × الكيلومترات ÷ 7 — يظهر على المشوار وفي إجمالي الشهر. اكتب الغرض (العميل / الموقع) واختر الوسيلة (سيارة شخصية، سيارة الشركة، تاكسي / أوبر، أو مع شخص آخر — سيارة زميل أو العميل، يُسجَّل المشوار بلا تعويض) ثم اضغط «بدء مشوار»، وسجّل نقاطاً في الطريق، ثم «إنهاء المشوار» عند العودة. لكل مشوار 🗺️ خريطة: البداية وكل نقطة مسجلة والنهاية كدبابيس مسماة (الفرع أو الشارع / المنطقة)، ومسار الطريق بينها كما تسير السيارة (توجيه OpenStreetMap) مع كيلومترات كل جزء — كيلومترات الطريق هذه هي مسافة المشوار وأساس التعويض — وتسجيل الدخول / الخروج من التطبيق في ذلك اليوم بمواقعه، ورابط يفتح المسار كله في خرائط جوجل. في التاكسي / أوبر أضف كل رحلة بمبلغها وصورة إيصالها — المشوار الواحد مع العميل قد يضم عدة رحلات — عند إنهاء المشوار أو في أي وقت لاحق من القائمة («إضافة مشوار»). تُحسب الكيلومترات من الـGPS، ولا تظهر أسئلة عدم النشاط أثناء المشوار.'] },
+    en: ['Trips outside the office', 'A trip by personal car earns fuel compensation — the benzine 92 price of that day × kilometres ÷ 7 — shown on the trip and in the month totals. Write the purpose (client / site), choose how you are going (personal car, company car, taxi / Uber, or with someone — a colleague\'s or the client\'s car, recorded but without compensation) and press Start trip. Record points on the way and End trip when you are back. Every trip has a 🗺️ Map: the start, every recorded point and the end as named pins (the branch, or the street / area), the road route between them as a car drives (OpenStreetMap routing) with the kilometres of each leg — these road kilometres are the trip\'s distance and the basis of the compensation — that day\'s app check-in / out with their locations, and a link that opens the whole route in Google Maps. For a taxi / Uber trip add every ride with its amount and receipt photo — one trip with a client may hold several rides — when you end the trip or any time later from the list (+ Add a ride). Kilometres are calculated from GPS, and no idle prompts appear while a trip is open. Forgot to start the app? "Add a trip that was not recorded": date, purpose, transport, from / to and the kilometres (or the taxi amount) — it goes to the CEO / HR and counts only once approved; a rejected one shows the reason. You see only your own trips; the CEO, HR and the accountant see everyone\'s.'],
+    ar: ['المشاوير خارج المكتب', 'مشوار السيارة الشخصية له تعويض بنزين — سعر بنزين 92 في يومه × الكيلومترات ÷ 7 — يظهر على المشوار وفي إجمالي الشهر. اكتب الغرض (العميل / الموقع) واختر الوسيلة (سيارة شخصية، سيارة الشركة، تاكسي / أوبر، أو مع شخص آخر — سيارة زميل أو العميل، يُسجَّل المشوار بلا تعويض) ثم اضغط «بدء مشوار»، وسجّل نقاطاً في الطريق، ثم «إنهاء المشوار» عند العودة. لكل مشوار 🗺️ خريطة: البداية وكل نقطة مسجلة والنهاية كدبابيس مسماة (الفرع أو الشارع / المنطقة)، ومسار الطريق بينها كما تسير السيارة (توجيه OpenStreetMap) مع كيلومترات كل جزء — كيلومترات الطريق هذه هي مسافة المشوار وأساس التعويض — وتسجيل الدخول / الخروج من التطبيق في ذلك اليوم بمواقعه، ورابط يفتح المسار كله في خرائط جوجل. في التاكسي / أوبر أضف كل رحلة بمبلغها وصورة إيصالها — المشوار الواحد مع العميل قد يضم عدة رحلات — عند إنهاء المشوار أو في أي وقت لاحق من القائمة («إضافة مشوار»). تُحسب الكيلومترات من الـGPS، ولا تظهر أسئلة عدم النشاط أثناء المشوار. نسيت تشغيل التطبيق؟ «إضافة مشوار لم يُسجَّل»: التاريخ والغرض والوسيلة ومن / إلى والكيلومترات (أو مبلغ التاكسي) — يذهب إلى المدير التنفيذي / الموارد البشرية ولا يُحتسب إلا بعد اعتماده، والمرفوض يظهر سببه. أنت ترى مشاويرك فقط؛ المدير التنفيذي والموارد البشرية والمحاسب يرون مشاوير الجميع.'] },
+  { c: 'att', page: 'attendance', target: 'trip-pay', action: 'att-tab-trips', roles: ['ceo', 'hr', 'accountant'],
+    en: ['Trips to pay', 'For the accounting: choose the period and press Show — every approved trip with its fuel compensation (personal car) and taxi / Uber fares, totalled per employee, with Export to Excel (summary + every trip) and Print (with signature lines). Manual trips still waiting for approval are counted separately and not included; the CEO / HR approve them in the "Manual trips waiting for your approval" card above.'],
+    ar: ['المشاوير المستحقة الدفع', 'للحسابات: اختر الفترة واضغط «عرض» — كل مشوار معتمد مع تعويض البنزين (السيارة الشخصية) وأجرة التاكسي / أوبر، مجمّعاً لكل موظف، مع تصدير إلى Excel (ملخص + كل المشاوير) وطباعة (مع أماكن التوقيع). المشاوير اليدوية التي لم تُعتمد بعد تُعدّ على حدة وغير مشمولة؛ يعتمدها المدير التنفيذي / الموارد البشرية من بطاقة «مشاوير يدوية بانتظار اعتمادك» أعلاه.'] },
   { c: 'att', page: 'attendance', target: 'exc-new', action: 'att-tab-exceptions',
     en: ['Late / break / early-leave notes', 'Will you be late, need a longer break or must leave early? Send the note before it happens (today or a later date). If your direct manager or HR accepts it, that day carries no deduction. Managers approve their team\'s notes on this tab; HR sees all.'],
     ar: ['أذونات التأخير والاستراحة والانصراف المبكر', 'ستتأخر أو تحتاج استراحة أطول أو ستنصرف مبكراً؟ أرسل الإذن قبل حدوثه (اليوم أو يوم لاحق). إذا وافق مديرك المباشر أو الموارد البشرية فلا خصم على ذلك اليوم. المديرون يعتمدون أذونات فريقهم من هذا التبويب، والموارد البشرية ترى الجميع.'] },
