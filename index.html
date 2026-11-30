@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.76';
+const APP_VERSION = 'v3.77';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -227,7 +227,7 @@ const T = {
     excuseDay: 'Excuse this day', excuseWhat: 'What to excuse', excuseSaved: 'Excused. No deduction for that day.', excuseExisting: 'Already excused', excuseHint: 'Creates an accepted note on the employee\'s behalf. The day then carries no deduction for the chosen item.',
     prAttTitle: 'Attendance report', prList: 'All in one list', prListHint: 'Every employee-day on screen, in date order, with the totals on top.', prPerEmp: 'One sheet per employee', prPerEmpHint: 'Each employee on their own page with their totals and signature lines.', prSigEmp: 'Employee signature', prSigMgr: 'Direct manager', prSigHr: 'HR', prPopup: 'Allow pop-ups for this site to print.', prDays: 'Days', prChoose: 'What do you want to print?',
     dedTimeLbl: 'Deducted time', dedTimeHint: 'What the penalties come to in time: parts of a day (e.g. half day) and hours / minutes.', daysDed: 'day(s)',
-    totalsTab: 'Totals', totalLbl: 'Total', totalLate: 'Late (total)', totalEarly: 'Left early (total)', totalBreakOver: 'Break overrun (total)', totalOt: 'Overtime (total)', totalDeducted: 'Deducted (EGP)', adjCol: 'Excused / edited', adjTitle: 'Excuse or edit the deduction', adjExcuse: 'Excuse everything — no attendance deduction this month', adjAmount: 'Deduct this amount instead (EGP)', adjReason: 'Reason (the accountant sees it)', adjOriginal: 'Calculated by the system', adjFinal: 'Final deduction', adjRemove: 'Remove the adjustment', adjSaved: 'Saved — the accountant sees it in Totals, in the payroll item and on the payslip.', adjApplied: 'Applied to this month\'s payroll run too.', adjPayrollApproved: 'The payroll of this month is already approved — the adjustment is recorded, but that payroll stays as it is.', adjHint: 'This replaces the calculated attendance deductions (late, left early, break overrun, missing check-out) for this employee and month. It goes into the payroll run of the month by itself; an approved payroll is never changed.', adjPayslip: 'Attendance deduction adjusted', adjCount: 'excused / edited this month', adjEditBtn: 'Excuse / edit', attNet: 'Net of attendance (OT − deducted)',
+    totalsTab: 'Totals', totalLbl: 'Total', totalLate: 'Late (total)', totalEarly: 'Left early (total)', totalBreakOver: 'Break overrun (total)', totalOt: 'Overtime (total)', totalDeducted: 'Deducted (EGP)', adjCol: 'Excused / edited', adjTitle: 'Excuse or edit the deduction', adjExcuse: 'Excuse everything — no attendance deduction this month', adjAmount: 'Deduct this amount instead (EGP)', adjReason: 'Reason (the accountant sees it)', adjOriginal: 'Calculated by the system', adjFinal: 'Final deduction', adjRemove: 'Remove the adjustment', adjSaved: 'Saved — the accountant sees it in Totals, in the payroll item and on the payslip.', adjApplied: 'Applied to this month\'s payroll run too.', adjPayrollApproved: 'The payroll of this month is already approved — the adjustment is recorded, but that payroll stays as it is.', adjHint: 'This replaces the calculated attendance deductions (late, left early, break overrun, missing check-out) for this employee and month. It goes into the payroll run of the month by itself; an approved payroll is never changed.', adjPayslip: 'Attendance deduction adjusted', adjCount: 'excused / edited this month', adjEditBtn: 'Excuse / edit', attNet: 'Net of attendance (OT − deducted)', totPayrollBanner: 'These amounts go into the salaries automatically: when the month\'s payroll is generated (Payroll page), every employee\'s attendance deductions are taken off and the overtime is added — exactly as shown here, including any deduction the CEO / HR excused or edited.', payAttLine: 'Attendance', payAttAdj: 'deduction excused / edited', totExportName: 'Attendance totals',
     totalsHint: 'Same calculation as payroll: lateness, early-leave and break tiers after accepted notes; overtime after the shift end. Approved payroll runs are not changed by this view.',
     earlyRules: 'Early-leave rules', earlyDedLbl: 'Left early', earlyMinLbl: 'Early', tierBefore: 'Minutes before the shift end', earlyRulesHint: 'Leaving before the shift end is penalised by the highest tier reached, once per day, unless a "leaving early" note was accepted. A missing check-out is flagged, not penalised.',
     breakRules: 'Break rules', breakMax: 'Daily break allowance (minutes)', tierOver: 'Over the allowance by (minutes)', breakDedLbl: 'Break overrun', breakOverLbl: 'over', breakLeft: 'left of your break', breakExceeded: 'Break allowance exceeded by',
@@ -509,7 +509,7 @@ const T = {
     excuseDay: 'إعفاء هذا اليوم', excuseWhat: 'ما الذي يُعفى', excuseSaved: 'تم الإعفاء. لا خصم عن هذا اليوم.', excuseExisting: 'معفى بالفعل', excuseHint: 'ينشئ إذناً مقبولاً نيابة عن الموظف. لا يُخصم عن هذا اليوم للبند المختار.',
     prAttTitle: 'تقرير الحضور والانصراف', prList: 'قائمة واحدة للجميع', prListHint: 'كل أيام الموظفين المعروضة بترتيب التاريخ مع الإجماليات في الأعلى.', prPerEmp: 'ورقة لكل موظف', prPerEmpHint: 'كل موظف في صفحة مستقلة مع إجمالياته وأماكن التوقيع.', prSigEmp: 'توقيع الموظف', prSigMgr: 'المدير المباشر', prSigHr: 'الموارد البشرية', prPopup: 'اسمح بالنوافذ المنبثقة لهذا الموقع للطباعة.', prDays: 'أيام', prChoose: 'ماذا تريد أن تطبع؟',
     dedTimeLbl: 'الوقت المخصوم', dedTimeHint: 'ما تساويه الجزاءات بالوقت: أجزاء من يوم (مثل نصف يوم) وساعات / دقائق.', daysDed: 'يوم',
-    totalsTab: 'الإجماليات', totalLbl: 'الإجمالي', totalLate: 'التأخير (إجمالي)', totalEarly: 'الانصراف المبكر (إجمالي)', totalBreakOver: 'تجاوز الاستراحة (إجمالي)', totalOt: 'الإضافي (إجمالي)', totalDeducted: 'المخصوم (جنيه)', adjCol: 'إعفاء / تعديل', adjTitle: 'إعفاء أو تعديل الخصم', adjExcuse: 'إعفاء كامل — لا خصم حضور هذا الشهر', adjAmount: 'خصم هذا المبلغ بدلاً منه (جنيه)', adjReason: 'السبب (يراه المحاسب)', adjOriginal: 'ما حسبه النظام', adjFinal: 'الخصم النهائي', adjRemove: 'إلغاء التعديل', adjSaved: 'تم الحفظ — يراه المحاسب في الإجماليات وفي بند الرواتب وفي قسيمة الراتب.', adjApplied: 'وطُبّق على مسيّر رواتب هذا الشهر أيضاً.', adjPayrollApproved: 'رواتب هذا الشهر معتمدة بالفعل — التعديل مسجّل، لكن هذه الرواتب تبقى كما هي.', adjHint: 'يحل هذا محل خصومات الحضور المحسوبة (التأخير، الانصراف المبكر، تجاوز الاستراحة، بصمة الانصراف الناقصة) لهذا الموظف وهذا الشهر، ويدخل في مسيّر رواتب الشهر تلقائياً؛ الرواتب المعتمدة لا تتغير أبداً.', adjPayslip: 'تعديل خصم الحضور', adjCount: 'إعفاء / تعديل هذا الشهر', adjEditBtn: 'إعفاء / تعديل', attNet: 'صافي الحضور (الإضافي − المخصوم)',
+    totalsTab: 'الإجماليات', totalLbl: 'الإجمالي', totalLate: 'التأخير (إجمالي)', totalEarly: 'الانصراف المبكر (إجمالي)', totalBreakOver: 'تجاوز الاستراحة (إجمالي)', totalOt: 'الإضافي (إجمالي)', totalDeducted: 'المخصوم (جنيه)', adjCol: 'إعفاء / تعديل', adjTitle: 'إعفاء أو تعديل الخصم', adjExcuse: 'إعفاء كامل — لا خصم حضور هذا الشهر', adjAmount: 'خصم هذا المبلغ بدلاً منه (جنيه)', adjReason: 'السبب (يراه المحاسب)', adjOriginal: 'ما حسبه النظام', adjFinal: 'الخصم النهائي', adjRemove: 'إلغاء التعديل', adjSaved: 'تم الحفظ — يراه المحاسب في الإجماليات وفي بند الرواتب وفي قسيمة الراتب.', adjApplied: 'وطُبّق على مسيّر رواتب هذا الشهر أيضاً.', adjPayrollApproved: 'رواتب هذا الشهر معتمدة بالفعل — التعديل مسجّل، لكن هذه الرواتب تبقى كما هي.', adjHint: 'يحل هذا محل خصومات الحضور المحسوبة (التأخير، الانصراف المبكر، تجاوز الاستراحة، بصمة الانصراف الناقصة) لهذا الموظف وهذا الشهر، ويدخل في مسيّر رواتب الشهر تلقائياً؛ الرواتب المعتمدة لا تتغير أبداً.', adjPayslip: 'تعديل خصم الحضور', adjCount: 'إعفاء / تعديل هذا الشهر', adjEditBtn: 'إعفاء / تعديل', attNet: 'صافي الحضور (الإضافي − المخصوم)', totPayrollBanner: 'هذه المبالغ تدخل الرواتب تلقائياً: عند إنشاء رواتب الشهر (صفحة الرواتب) تُخصم خصومات الحضور لكل موظف ويُضاف الإضافي — كما هو معروض هنا بالضبط، بما في ذلك أي خصم أعفاه أو عدّله المدير التنفيذي / الموارد البشرية.', payAttLine: 'الحضور', payAttAdj: 'خصم معفى / معدّل', totExportName: 'إجماليات الحضور',
     totalsHint: 'نفس حساب الرواتب: شرائح التأخير والانصراف المبكر والاستراحة بعد الأذونات المقبولة؛ والإضافي بعد نهاية الوردية. مسيرات الرواتب المعتمدة لا تتغير من هنا.',
     earlyRules: 'قواعد الانصراف المبكر', earlyDedLbl: 'انصراف مبكر', earlyMinLbl: 'مبكر', tierBefore: 'الدقائق قبل نهاية الوردية', earlyRulesHint: 'الانصراف قبل نهاية الوردية يُعاقب بأعلى شريحة يصل إليها الموظف مرة واحدة في اليوم، إلا إذا قُبل إذن "انصراف مبكر". البصمة الناقصة تُعلَّم ولا تُعاقب.',
     breakRules: 'قواعد الاستراحة', breakMax: 'الاستراحة المسموحة يومياً (دقائق)', tierOver: 'تجاوز المسموح بـ (دقائق)', breakDedLbl: 'تجاوز الاستراحة', breakOverLbl: 'تجاوز', breakLeft: 'متبقية من استراحتك', breakExceeded: 'تجاوزت الاستراحة المسموحة بـ',
@@ -3192,6 +3192,24 @@ function AttendanceTotalsTab({ me, data, eName, toast, audit }) {
 
   const shown = rows ? rows.filter((r) => !fEmp || r.emp.id === fEmp) : [];
   const sum = (k) => shown.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+  /* Excel for the accounting: every employee of the month with the time columns and, for money viewers, the amounts */
+  async function exportTotals() {
+    try {
+      await loadXLSX();
+      const out = shown.map((r) => ({
+        [t.selectEmployee]: eName(r.emp), [t.empCode]: r.emp.employee_code || '', [t.presentDays]: r.days,
+        [t.lateMin]: Math.round(r.late || 0), [t.earlyMinLbl + ' (min)']: Math.round(r.early || 0), ['☕ ' + t.breakOverLbl + ' (min)']: Math.round(r.brk || 0),
+        [t.missDedLbl]: (r.miss || 0) + (r.missPend ? ' (+' + r.missPend + ' ' + t.missUndecided + ')' : ''), [t.dedTimeLbl]: dedTimeText(t, r.dedDays, r.dedMin) || '', [t.otMin]: Math.round(r.ot || 0),
+        ...(canMoney ? { [t.lateDedLbl]: r.lateDed || 0, [t.earlyDedLbl]: r.earlyDed || 0, [t.breakDedLbl]: r.brkDed || 0, [t.missDedLbl + ' (EGP)']: r.missDed || 0,
+          [t.adjCol]: r.adjRow ? r.adj : '', [t.adjReason]: r.adjRow ? (r.adjNote || r.adjRow.reason || '') : '', [t.totalDeducted]: r.ded || 0, [t.otLbl]: r.otAmt || 0, [t.attNet]: r.net || 0 } : {}),
+      }));
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(out);
+      ws['!cols'] = Object.keys(out[0] || {}).map((k) => ({ wch: Math.max(10, Math.min(28, k.length + 2)) }));
+      XLSX.utils.book_append_sheet(wb, ws, 'Totals');
+      XLSX.writeFile(wb, 'HomeVacation-' + t.totExportName.replace(/\s+/g, '-') + '-' + ym + '.xlsx');
+    } catch (e) { toast(e.message, 'error'); }
+  }
   function printTotals() {
     const mny = (v, c) => v ? { v: money(v), c } : '';
     const tm = (v, c) => v ? { v: hm(v), c } : '';
@@ -3271,6 +3289,7 @@ function AttendanceTotalsTab({ me, data, eName, toast, audit }) {
         </Select>
       </div>
       <p className="text-xs text-slate-500">{t.totalsHint} {t.dedTimeHint}</p>
+      {canMoney && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">💰 {t.totPayrollBanner}</p>}
       {rows === null ? <Empty text={t.loading} /> : (
         <>
           <div data-tour="tot-tiles" className={cx('grid grid-cols-2 gap-2', canMoney ? 'sm:grid-cols-7' : 'sm:grid-cols-5')}>
@@ -3283,7 +3302,7 @@ function AttendanceTotalsTab({ me, data, eName, toast, audit }) {
             {canMoney && <Tile label={t.attNet} value={money(sum('net'))} tone={sum('net') < 0 ? 'red' : 'green'} />}
           </div>
           {nAdj > 0 && <p className="text-xs font-semibold text-emerald-700">✅ {nAdj} {t.adjCount}</p>}
-          <Card tour="tot-adjust" title={t.totalsTab} action={shown.length > 0 && <Btn size="sm" variant="soft" onClick={printTotals}>🖨️ {t.print}</Btn>}>
+          <Card tour="tot-adjust" title={t.totalsTab} action={shown.length > 0 && <div className="flex gap-2"><Btn size="sm" variant="soft" onClick={exportTotals}>📊 {t.exportExcel}</Btn><Btn size="sm" variant="soft" onClick={printTotals}>🖨️ {t.print}</Btn></div>}>
             {shown.length === 0 ? <Empty text={t.noData} /> : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[860px] text-sm">
@@ -4295,8 +4314,9 @@ function TripsTab({ me, myEmp, data, toast, audit, eName, admin, isHr, live }) {
     const sum = (k) => r2(rows.reduce((s, r) => s + r[k], 0));
     setPay({ rows, perEmp, km: sum('km'), fuel: sum('fuel'), taxi: sum('taxi'), total: sum('total'), excluded: all.filter((x) => x.approval_status === 'pending').length });
   }
-  function exportPay() {
+  async function exportPay() {
     try {
+      await loadXLSX();
       const sum = pay.perEmp.map((r) => ({ [t.selectEmployee]: r.name, [t.empCode]: r.code, [t.tripsN]: r.n, [t.km]: r2(r.km), [t.tripFuelCol]: r.fuel, [t.tripTaxiCol]: r.taxi, [t.tripPayTotal]: r.total }));
       const det = pay.rows.map((r) => ({ [t.date]: localDay(r.tr.started_at), [t.selectEmployee]: r.name, [t.empCode]: r.code, [t.tripPurpose]: r.tr.purpose || '', [t.transportLbl]: r.tr.transport ? t.transportKinds[r.tr.transport] : '', [t.tripFrom + ' → ' + t.tripTo]: placeOf(r.tr), [t.km]: r2(r.km), [t.tripFuelCol]: r.fuel, [t.tripTaxiCol]: r.taxi, [t.tripPayTotal]: r.total, [t.tripSource]: r.tr.source === 'manual' ? t.tripManualBadge : t.tripSourceApp }));
       const wb = XLSX.utils.book_new();
@@ -6780,6 +6800,12 @@ function PayrollPage({ me, data, toast, audit }) {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-800">{eName(emp)}</p>
                       <p className="text-xs text-slate-500">{t.grossLbl} {money(i.gross_pay)} · {t.dedLbl} {money(i.total_deductions)}</p>
+                      {(() => {   /* attendance effect of this line: deductions (after any excuse / edit) and overtime */
+                        const ded = r2((Number(i.late_deduction) || 0) + (Number(i.early_deduction) || 0) + (Number(i.break_deduction) || 0) + (Number(i.missing_deduction) || 0) + (Number(i.att_adjustment) || 0));
+                        const ot = Number(i.ot_amount) || 0;
+                        if (!ded && !ot && !i.att_adjustment_note) return null;
+                        return <p className="text-xs"><span className="text-slate-500">🕐 {t.payAttLine}:</span> {ded ? <span className="font-semibold text-rose-700">−{money(ded)}</span> : null}{ded && ot ? <span className="text-slate-400"> · </span> : null}{ot ? <span className="font-semibold text-emerald-700">+{money(ot)}</span> : null}{i.att_adjustment_note ? <span className="text-emerald-700"> · ✅ {t.payAttAdj}</span> : null}</p>;
+                      })()}
                     </div>
                     <span className="shrink-0 text-sm font-bold text-brand-800">{money(i.net_pay)}</span>
                   </li>
@@ -10397,8 +10423,8 @@ const HV_TOUR_STEPS = [
     en: ['Manual punch, print & Excel', 'A forgotten punch is added here by HR with the time, direction and a required reason; a wrong punch is deleted from the day view. Print the review as one list or one sheet per employee with signature lines, or download it to Excel. Every change goes to the audit log.'],
     ar: ['البصمة اليدوية والطباعة وExcel', 'البصمة المنسية تضيفها الموارد البشرية من هنا مع الوقت والاتجاه وسبب إلزامي، والبصمة الخاطئة تُحذف من تفاصيل اليوم. اطبع المراجعة كقائمة واحدة أو ورقة لكل موظف بخانات التوقيع، أو نزّلها Excel. كل تعديل يُسجَّل في سجل التدقيق.'] },
   { c: 'att', page: 'attendance', target: 'tot-tiles', action: 'att-tab-totals', roles: HV_TOUR_ADMIN,
-    en: ['Monthly totals', 'Per employee for the chosen month: late, left early, break overrun and overtime, calculated exactly like payroll after accepted notes. The CEO and accountant also see the money deducted or added — including any deduction the CEO/HR excused or edited — plus each person\'s net of attendance (overtime money minus the final deduction), and can print it for accounting.'],
-    ar: ['إجماليات الشهر', 'لكل موظف في الشهر المختار: التأخير والانصراف المبكر وتجاوز الاستراحة والإضافي، محسوبة بنفس طريقة الرواتب بعد الأذونات المقبولة. المدير التنفيذي والمحاسب يريان أيضاً المبالغ المخصومة أو المضافة ويمكنهما طباعتها للحسابات. كما يظهر لكل موظف صافي الحضور (مبلغ الإضافي ناقص الخصم النهائي).'] },
+    en: ['Monthly totals', 'Per employee for the chosen month: late, left early, break overrun and overtime, calculated exactly like payroll after accepted notes. The CEO and accountant also see the money deducted or added — including any deduction the CEO/HR excused or edited — plus each person\'s net of attendance (overtime money minus the final deduction), and can print it or export it to Excel for accounting. These amounts are applied to the salaries automatically when the month\'s payroll is generated.'],
+    ar: ['إجماليات الشهر', 'لكل موظف في الشهر المختار: التأخير والانصراف المبكر وتجاوز الاستراحة والإضافي، محسوبة بنفس طريقة الرواتب بعد الأذونات المقبولة. المدير التنفيذي والمحاسب يريان أيضاً المبالغ المخصومة أو المضافة ويمكنهما طباعتها للحسابات. كما يظهر لكل موظف صافي الحضور (مبلغ الإضافي ناقص الخصم النهائي)، ويمكن طباعته أو تصديره إلى Excel للحسابات. تدخل هذه المبالغ في الرواتب تلقائياً عند إنشاء رواتب الشهر.'] },
   { c: 'att', page: 'attendance', target: 'tot-adjust', action: 'att-tab-totals', roles: ['ceo', 'hr'],
     en: ['Excuse or edit a deduction', 'The "Excuse / edit" button on a row lets the CEO or HR excuse the whole month\'s attendance deduction for that employee, or deduct another amount, with a reason. It is saved once per employee and month, goes into that month\'s payroll run by itself (an approved payroll never changes), and the accountant sees it here, on the payroll item, on the payslip and as a 🔔 line.'],
     ar: ['إعفاء أو تعديل خصم', 'زر «إعفاء / تعديل» في الصف يتيح للمدير التنفيذي أو الموارد البشرية إعفاء خصم الحضور لهذا الموظف في الشهر كله أو خصم مبلغ آخر مع ذكر السبب. يُحفظ مرة واحدة لكل موظف وشهر، ويدخل مسيّر رواتب الشهر تلقائياً (الرواتب المعتمدة لا تتغير)، ويراه المحاسب هنا وفي بند الرواتب وفي قسيمة الراتب وكسطر في 🔔.'] },
@@ -10483,8 +10509,8 @@ const HV_TOUR_STEPS = [
     en: ['Draft → review → CEO approval', 'Every run is Draft → In review → Approved & locked. In Draft the accountant can Recalculate (after fixing attendance or leave) or delete it, then Submit for review; it can be returned to draft. Only the CEO can Approve & lock — approval also records the loan installments as paid.'],
     ar: ['مسودة ← مراجعة ← اعتماد المدير التنفيذي', 'كل مسير يمر بمراحل: مسودة ← قيد المراجعة ← معتمد ومقفل. في المسودة يمكن للمحاسب «إعادة الحساب» (بعد تصحيح الحضور أو الإجازات) أو حذفها، ثم «إرسال للمراجعة»، ويمكن إعادتها للمسودة. «اعتماد وقفل» للمدير التنفيذي فقط، والاعتماد يسجل أقساط السلف كمسددة.'] },
   { c: 'pay', page: 'payroll', target: 'pay-items', action: 'pay-open-latest',
-    en: ['Lines, payslips & bank sheet', 'Tap an employee for the full breakdown; while the run is not approved you can add other earnings or deductions with a note. Print the payslip from there. Bank sheet downloads a CSV of net pay per bank account for the transfer; employees see approved payslips in My HR.'],
-    ar: ['السطور والقسائم وكشف البنك', 'اضغط على موظف لرؤية التفاصيل كاملة، وقبل الاعتماد يمكنك إضافة استحقاقات أو خصومات أخرى مع ملاحظة، ومن هناك تطبع القسيمة. «كشف البنك» ينزّل ملف CSV بصافي الراتب لكل حساب بنكي للتحويل، ويرى الموظفون قسائمهم المعتمدة في «خدمتي».'] },
+    en: ['Lines, payslips & bank sheet', 'Each line shows the attendance effect (deductions after any excuse / edit, and overtime) — it is applied automatically from Attendance → Totals. Tap an employee for the full breakdown; while the run is not approved you can add other earnings or deductions with a note. Print the payslip from there. Bank sheet downloads a CSV of net pay per bank account for the transfer; employees see approved payslips in My HR.'],
+    ar: ['السطور والقسائم وكشف البنك', 'يظهر في كل سطر أثر الحضور (الخصومات بعد أي إعفاء أو تعديل، والإضافي) — ويُطبَّق تلقائياً من الحضور ← الإجماليات. اضغط على موظف لرؤية التفاصيل كاملة، وقبل الاعتماد يمكنك إضافة استحقاقات أو خصومات أخرى مع ملاحظة، ومن هناك تطبع القسيمة. «كشف البنك» ينزّل ملف CSV بصافي الراتب لكل حساب بنكي للتحويل، ويرى الموظفون قسائمهم المعتمدة في «خدمتي».'] },
 
   /* ---------- loans ---------- */
   { c: 'loans', page: 'loans', target: 'loan-form', action: 'loan-open-form', roles: ['ceo', 'hr', 'accountant'],
