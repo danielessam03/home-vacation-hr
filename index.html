@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.80';
+const APP_VERSION = 'v3.81';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -374,7 +374,7 @@ const T = {
     certNotOver: 'This month is not over yet — the ranking can still change until {d}.', certPending: '{n} result(s) from {m} still wait for approval — approve or reject them first so the ranking is final.',
     certNone: 'Nobody has points on the All employees board this month — there is no certificate to print.',
     certAttErr: 'The attendance points could not be loaded, so the ranking is not complete — reload the page and try again.',
-    certRemTitle: 'Best performers of {m} — the certificates are ready', certRemOpen: 'Open the leaderboard', certRemDone: 'Done, make this smaller', certRemPrinted: 'Best performers of {m}: {w} — certificates printed', certReprint: 'Print again', certPrevBtn: 'Show last month\'s certificates ({m})', certPrevHint: 'This month has no winners yet. The certificates of {m} are ready:',
+    certPdf: 'PDF', certPdfAll: 'PDF of the {n} certificates', certPdfBusy: 'Making the PDF…', certPdfSaved: 'PDF saved in your downloads', certPdfShared: 'PDF shared', certPdfHint: '📄 PDF gives you the same certificate as a file to send on WhatsApp or by e-mail — on a phone the share sheet opens, on a computer the file downloads.', certRemTitle: 'Best performers of {m} — the certificates are ready', certRemOpen: 'Open the leaderboard', certRemDone: 'Done, make this smaller', certRemPrinted: 'Best performers of {m}: {w} — certificates printed', certReprint: 'Print again', certPrevBtn: 'Show last month\'s certificates ({m})', certPrevHint: 'This month has no winners yet. The certificates of {m} are ready:',
     dealValue: 'Deal value (EGP)', referenceLbl: 'Client / unit', quantityLbl: 'Quantity',
     kpiStatus: { pending: 'Pending approval', approved: 'Approved', rejected: 'Rejected' },
     perUnit: 'Points per unit', perMillion: 'Points per 1M EGP value', hasValue: 'Carries deal value',
@@ -656,7 +656,7 @@ const T = {
     certNotOver: 'لم ينتهِ الشهر بعد — قد يتغير الترتيب حتى {d}.', certPending: 'نتائج من شهر {m} بانتظار الاعتماد ({n}) — اعتمدها أو ارفضها أولاً ليصبح الترتيب نهائياً.',
     certNone: 'لا يوجد أحد لديه نقاط في لوحة «كل الموظفين» هذا الشهر — لا توجد شهادات للطباعة.',
     certAttErr: 'تعذّر تحميل نقاط الحضور، لذلك الترتيب غير مكتمل — أعد تحميل الصفحة وحاول مرة أخرى.',
-    certRemTitle: 'أفضل أداء لشهر {m} — الشهادات جاهزة', certRemOpen: 'فتح لوحة المتصدرين', certRemDone: 'تم، تصغير', certRemPrinted: 'أفضل أداء لشهر {m}: {w} — تمت طباعة الشهادات', certReprint: 'طباعة مرة أخرى', certPrevBtn: 'عرض شهادات الشهر الماضي ({m})', certPrevHint: 'لا يوجد فائزون في هذا الشهر بعد. شهادات شهر {m} جاهزة:',
+    certPdf: 'PDF', certPdfAll: 'PDF للشهادات ({n})', certPdfBusy: 'جارٍ تجهيز ملف PDF…', certPdfSaved: 'تم حفظ ملف PDF في التنزيلات', certPdfShared: 'تمت مشاركة ملف PDF', certPdfHint: '📄 PDF يعطيك الشهادة نفسها كملف لإرساله على واتساب أو بالبريد — على الهاتف تفتح نافذة المشاركة، وعلى الكمبيوتر يُنزَّل الملف.', certRemTitle: 'أفضل أداء لشهر {m} — الشهادات جاهزة', certRemOpen: 'فتح لوحة المتصدرين', certRemDone: 'تم، تصغير', certRemPrinted: 'أفضل أداء لشهر {m}: {w} — تمت طباعة الشهادات', certReprint: 'طباعة مرة أخرى', certPrevBtn: 'عرض شهادات الشهر الماضي ({m})', certPrevHint: 'لا يوجد فائزون في هذا الشهر بعد. شهادات شهر {m} جاهزة:',
     dealValue: 'قيمة الصفقة (ج.م)', referenceLbl: 'العميل / الوحدة', quantityLbl: 'العدد',
     kpiStatus: { pending: 'بانتظار الاعتماد', approved: 'معتمد', rejected: 'مرفوض' },
     perUnit: 'نقاط لكل وحدة', perMillion: 'نقاط لكل مليون ج.م', hasValue: 'يحمل قيمة صفقة',
@@ -8472,7 +8472,8 @@ const CERT_MONTHS = {
     certs: [{ place: 1|2, nameEn, nameAr, gender: 'male'|'female'|null, points, y, m, no }]
     art: { logo, lines, sun, gull, beach } image URLs; a missing piece is simply left out. lockup = true when the logo is
     only the small horizontal app logo (the sharp one could not be loaded): it is drawn smaller. */
-function performerCertHtml(certs, art, issued, lockup) {
+const CERT_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@400;600;700&family=Fredoka:wght@500;600;700&family=Montserrat:ital,wght@0,500;0,600;0,700;1,500&display=swap';   /* the certificate fonts (print page AND the PDF maker's own page) */
+function performerCertHtml(certs, art, issued, lockup, noPrint) {
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const num = (v) => (Number(v) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
   const img = (k, cls) => (art[k] ? '<img class="' + cls + '" src="' + art[k] + '" alt=""/>' : '');
@@ -8571,10 +8572,14 @@ function performerCertHtml(certs, art, issued, lockup) {
     'window.addEventListener("resize",fit);window.addEventListener("beforeprint",function(){document.querySelectorAll(".page").forEach(function(p){p.style.zoom=""})});window.addEventListener("afterprint",fit);fit();' +
     'function shrink(){document.querySelectorAll(".nm-en,.nm-ar").forEach(function(el){el.style.fontSize="";var pt=parseFloat(getComputedStyle(el).fontSize)*0.75;' +
       'while(el.scrollWidth>el.clientWidth+1&&pt>11){pt-=1;el.style.fontSize=pt+"pt"}})}shrink();' +
-    'window.onload=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){shrink();setTimeout(function(){window.print()},300)})};';
+    'window.onload=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){shrink();' +
+    (noPrint ? 'var fams=[["600 20px Fredoka","Ab"],["700 20px Cairo","أب"],["400 20px Cairo","أب"],["700 20px \\"Baloo Bhaijaan 2\\"","أب"],["600 20px Montserrat","Ab"],["500 20px Montserrat","Ab"],["italic 500 20px Montserrat","Ab"]];' +
+      /* the PDF frame: ask for every font family explicitly (6 s at most), then re-fit the names and tell the parent */
+      'Promise.race([Promise.all(fams.map(function(f){return document.fonts.load(f[0],f[1]).catch(function(){})})),new Promise(function(r){setTimeout(r,6000)})]).then(function(){shrink();setTimeout(function(){window.__hvCertReady=true;if(window.parent!==window)window.parent.postMessage("hv-cert-ready","*")},200)})'
+      : 'setTimeout(function(){window.print()},300)') + '})};';
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + esc(certs.length === 1 ? 'Certificate — ' + (certs[0].nameEn || certs[0].nameAr) : 'Best performers — certificates') + '</title>' +
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@400;600;700&family=Fredoka:wght@500;600;700&family=Montserrat:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="' + CERT_FONTS_URL + '" rel="stylesheet">' +
     '<style>' + css + '</style></head><body' + (art.beach ? '' : ' class="nobeach"') + '>' +
     '<div class="bar"><button onclick="window.print()">🖨️ Print / طباعة</button><button onclick="window.close()">✕ Close / إغلاق</button></div>' +
     '<div class="sheets">' + certs.map(page).join('') + '</div><script>' + fit + '<\/script></body></html>';
@@ -8600,11 +8605,100 @@ function printPerformerCerts(certs) {
   return true;
 }
 /* ---------------------------------------------------------------------
+   Certificates as a PDF file (v3.81): the same print page is drawn in a hidden frame, every A4 page is
+   photographed (html2canvas) and placed in a PDF (jsPDF) — one file, one page per certificate.
+   --------------------------------------------------------------------- */
+let pdfLibsReady = null;
+function loadPdfLibs() {
+  if (window.html2canvas && window.jspdf) return Promise.resolve();
+  if (pdfLibsReady) return pdfLibsReady;
+  const get = (local, cdn) => (window.HVCore ? HVCore.loadScript(local, cdn) : new Promise((ok, ko) => {
+    const el = document.createElement('script'); el.src = cdn; el.onload = ok; el.onerror = () => ko(new Error('PDF library failed to load')); document.head.appendChild(el);
+  }));
+  pdfLibsReady = Promise.all([
+    get('vendor/html2canvas-1.4.1.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+    get('vendor/jspdf-2.5.2.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'),
+  ]).then(() => {}).catch((e) => { pdfLibsReady = null; throw e; });
+  return pdfLibsReady;
+}
+/** html2canvas cannot draw CSS masks: bake the fade of the gold lines into the picture itself (same gradient as the CSS). */
+async function certBakeLinesMask(im) {
+  if (!im.complete) await new Promise((r) => { im.onload = r; im.onerror = r; });
+  if (!im.naturalWidth) return;
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  x.globalCompositeOperation = 'destination-in';
+  const g = x.createLinearGradient(0, 0, c.width, 0);
+  [[0, 1], [.3, 1], [.41, .12], [.59, .12], [.7, 1], [1, 1]].forEach(([p, a]) => g.addColorStop(p, 'rgba(0,0,0,' + a + ')'));
+  x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  const done = new Promise((r) => { im.onload = r; im.onerror = r; });
+  im.style.webkitMaskImage = 'none'; im.style.maskImage = 'none'; im.src = c.toDataURL('image/png');
+  await done;
+}
+/** The certificates as one A4-landscape PDF Blob. */
+async function performerCertPdf(certs) {
+  await loadPdfLibs();
+  const issued = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const get = (file) => (window.HVCore ? Promise.race([HVCore.loadScript(file).catch(() => null), new Promise((ok) => setTimeout(ok, 8000))]) : null);
+  await Promise.all([window.HV_LOGO_PRINT ? null : get('vendor/hv-logo-print-1.0.js'), window.HV_BEACH_ART ? null : get('vendor/hv-beach-art-1.1.js')]);
+  const sharp = !!window.HV_LOGO_PRINT;
+  const art = { ...(window.HV_BEACH_ART || {}), logo: sharp ? window.HV_LOGO_PRINT : LOGO_LOCKUP };
+  /* the pages are drawn on a canvas of THIS page (html2canvas), so this page needs the certificate fonts as well —
+     including the Arabic pieces, which Google only sends when Arabic text asks for them */
+  if (!document.getElementById('hv-cert-fonts')) {
+    const l = document.createElement('link'); l.id = 'hv-cert-fonts'; l.rel = 'stylesheet'; l.href = CERT_FONTS_URL;
+    await new Promise((r) => { l.onload = r; l.onerror = r; setTimeout(r, 5000); document.head.appendChild(l); });
+  }
+  const fams = [['600 20px Fredoka', 'Ab'], ['500 20px Montserrat', 'Ab'], ['600 20px Montserrat', 'Ab'], ['700 20px Montserrat', 'Ab'], ['italic 500 20px Montserrat', 'Ab'],
+    ['400 20px Cairo', 'أب'], ['600 20px Cairo', 'أب'], ['700 20px Cairo', 'أب'], ['600 20px "Baloo Bhaijaan 2"', 'أب'], ['700 20px "Baloo Bhaijaan 2"', 'أب']];
+  await Promise.race([Promise.all(fams.map(([f, tx]) => document.fonts.load(f, tx).catch(() => {}))), new Promise((r) => setTimeout(r, 6000))]);
+  const fr = document.createElement('iframe');
+  fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+  fr.style.cssText = 'position:fixed;left:-20000px;top:0;width:1300px;height:900px;border:0;opacity:0;pointer-events:none';
+  document.body.appendChild(fr);
+  try {
+    await new Promise((ok) => {   // the frame says when its fonts are ready (10 s at most)
+      const tm = setTimeout(ok, 10000);
+      const on = (e) => { if (e.data === 'hv-cert-ready' && e.source === fr.contentWindow) { clearTimeout(tm); window.removeEventListener('message', on); ok(); } };
+      window.addEventListener('message', on);
+      fr.srcdoc = performerCertHtml(certs, art, issued, !sharp, true);
+    });
+    const d = fr.contentDocument;
+    for (const im of d.querySelectorAll('img.lines')) await certBakeLinesMask(im);
+    await new Promise((r) => setTimeout(r, 120));
+    const pages = Array.from(d.querySelectorAll('.page'));
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+    pdf.setProperties({ title: certs.length === 1 ? 'Certificate — ' + (certs[0].nameEn || certs[0].nameAr) : 'Best performers — certificates', author: 'Home Vacation', creator: 'Home Vacation HR' });
+    for (let i = 0; i < pages.length; i++) {
+      const cv = await window.html2canvas(pages[i], { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 1300, windowHeight: 900 });
+      if (i) pdf.addPage('a4', 'landscape');
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
+    }
+    return pdf.output('blob');
+  } finally { fr.remove(); }
+}
+/** Makes the PDF and hands it over: the phone's share sheet when the browser has one (WhatsApp, mail …), otherwise a download.
+    Returns 'shared' | 'downloaded' | 'cancelled'. */
+async function deliverPerformerCertPdf(certs, ym) {
+  const blob = await performerCertPdf(certs);
+  const slug = (v) => String(v || '').normalize('NFKD').replace(/[^A-Za-z0-9\u0600-\u06FF]+/g, '-').replace(/^-|-$/g, '') || 'certificate';
+  const name = (certs.length === 1 ? 'HV-certificate-' + slug(certs[0].nameEn || certs[0].nameAr) : 'HV-certificates') + '-' + ym + '.pdf';
+  const file = new File([blob], name, { type: 'application/pdf' });
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name.replace(/\.pdf$/, '') }); return 'shared'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; /* no gesture left / share failed: download instead */ }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return 'downloaded';
+}
+/* ---------------------------------------------------------------------
    Start of the month (days 1-10): CEOs and HR see last month's first and
    second place of the All employees board on the home page, with one button
    that prints their certificates. Hidden once printed or marked done.
    --------------------------------------------------------------------- */
-function CertReminder({ me, data, setPage }) {
+function CertReminder({ me, data, setPage, toast }) {
   const { lang, t } = useL();
   const now = new Date();
   const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -8613,6 +8707,7 @@ function CertReminder({ me, data, setPage }) {
   const ym = y + '-' + pad2(m);
   const [, setHidden] = useState(0);            // re-render after Done / Print
   const [res, setRes] = useState(null);         // { ym, metrics, entries, att } — only used for the month it was loaded for
+  const [pdfBusy, setPdfBusy] = useState(false);
   /* v3.78: the reminder never disappears before the 10th — once printed (or Done) it only shrinks to one line */
   const active = ['ceo', 'hr'].includes(me.role) && now.getDate() <= 10;
   const done = certIsDone(ym, me.id);
@@ -8640,10 +8735,18 @@ function CertReminder({ me, data, setPage }) {
   const print = () => { if (!printPerformerCerts(performerCerts(podium, data.employees, y, m))) return window.alert(t.prPopup); hide(); };
   const open = () => { setPage('kpi'); setTimeout(() => window.dispatchEvent(new CustomEvent('hv-tour', { detail: { action: 'kpi-certs-' + ym } })), 400); };
   const winners = podium.map((p) => (p.place === 1 ? '🥇 ' : '🥈 ') + eName(empById(p.employee_id))).join(' · ');
+  const pdf = async () => {   /* the same certificates as a PDF file (share sheet on a phone, download on a computer) */
+    if (pdfBusy) return; setPdfBusy(true);
+    try { const r = await deliverPerformerCertPdf(performerCerts(podium, data.employees, y, m), ym); if (r !== 'cancelled' && toast) toast(r === 'shared' ? t.certPdfShared : t.certPdfSaved); }
+    catch (e) { toast ? toast(e.message, 'error') : window.alert(e.message); }
+    finally { setPdfBusy(false); }
+  };
+  const pdfBtn = (variant) => <Btn size="sm" variant={variant} disabled={pdfBusy} onClick={pdf}>📄 {pdfBusy ? t.certPdfBusy : t.certPdf}</Btn>;
   if (done) return (   /* already printed: one quiet line, still with Print again + the leaderboard */
     <div data-tour="cert-reminder" className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
       <span className="min-w-0 flex-1">🎖️ {t.certRemPrinted.replace('{m}', mLabel).replace('{w}', winners)}</span>
       <Btn size="sm" variant="outline" onClick={print}>🖨️ {t.certReprint}</Btn>
+      {pdfBtn('outline')}
       <Btn size="sm" variant="ghost" onClick={open}>{t.certRemOpen}</Btn>
     </div>
   );
@@ -8654,6 +8757,7 @@ function CertReminder({ me, data, setPage }) {
       {pending > 0 && <p className="mt-1 text-xs text-amber-800">⚠️ {t.certPending.replace('{n}', pending).replace('{m}', mLabel)}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         <Btn size="sm" onClick={print}>🖨️ {podium.length === 1 ? t.certPrintOne : t.certPrintAll.replace('{n}', podium.length)}</Btn>
+        {pdfBtn('outline')}
         <Btn size="sm" variant="outline" onClick={open}>{t.certRemOpen}</Btn>
         <Btn size="sm" variant="ghost" onClick={hide}>✓ {t.certRemDone}</Btn>
       </div>
@@ -8738,6 +8842,13 @@ function KpiPage({ me, data, toast, audit }) {
   const printCerts = (list) => {
     if (!printPerformerCerts(list)) return window.alert(t.prPopup);
     if (list.length === certs.length) certSetDone(month.y + '-' + pad2(month.m), me.id);   // all printed: the home reminder hides too
+  };
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pdfCerts = async (list) => {   /* the same certificates as a PDF file (share sheet on a phone, download on a computer) */
+    if (pdfBusy) return; setPdfBusy(true);
+    try { const r = await deliverPerformerCertPdf(list, month.y + '-' + pad2(month.m)); if (r !== 'cancelled') toast(r === 'shared' ? t.certPdfShared : t.certPdfSaved); }
+    catch (e) { toast(e.message, 'error'); }
+    finally { setPdfBusy(false); }
   };
 
   const canApprove = (en) => {
@@ -8871,10 +8982,13 @@ function KpiPage({ me, data, toast, audit }) {
                           <p className="text-xs text-slate-500">{t.certPlace[p.place - 1]} · {p.points} {t.pointsLbl}{podium.filter((x) => x.place === p.place).length > 1 ? ' · ' + t.certTie : ''}</p>
                         </div>
                         <Btn size="sm" variant="outline" className="shrink-0" title={t.certOne} aria-label={t.certOne + ' — ' + eName(empById(p.employee_id))} onClick={() => printCerts([certs[i]])}>🖨️<span className="hidden sm:inline">{t.certOne}</span></Btn>
+                        <Btn size="sm" variant="outline" className="shrink-0" disabled={pdfBusy} title={t.certPdf} aria-label={t.certPdf + ' — ' + eName(empById(p.employee_id))} onClick={() => pdfCerts([certs[i]])}>📄<span className="hidden sm:inline">{t.certPdf}</span></Btn>
                       </li>
                     ))}
                   </ul>
                   {podium.length > 1 && <Btn className="mt-2 w-full" onClick={() => printCerts(certs)}>🖨️ {t.certPrintAll.replace('{n}', podium.length)}</Btn>}
+                  <Btn className="mt-2 w-full" variant="outline" disabled={pdfBusy} onClick={() => pdfCerts(certs)}>📄 {pdfBusy ? t.certPdfBusy : (podium.length > 1 ? t.certPdfAll.replace('{n}', podium.length) : t.certPdf)}</Btn>
+                  <p className="mt-1 text-xs text-slate-500">{t.certPdfHint}</p>
                 </>
               )}
               </>)}
@@ -10389,8 +10503,8 @@ const HV_TOUR_STEPS = [
     en: ['Dashboard numbers & alerts', 'Active employees, system users, branches and this year\'s holidays at a glance. Below them, contracts, probation periods and employee documents that end within 60 days are listed — red means already expired.'],
     ar: ['أرقام الرئيسية والتنبيهات', 'عدد الموظفين النشطين والمستخدمين والفروع والعطلات الرسمية لهذا العام في لمحة. وتحتها تظهر العقود وفترات الاختبار ومستندات الموظفين التي تنتهي خلال 60 يوماً، واللون الأحمر يعني أنها انتهت بالفعل.'] },
   { c: 'start', page: 'dashboard', target: 'cert-reminder', roles: ['ceo', 'hr'],
-    en: ['Best performers of last month', 'From the 1st to the 10th of every month, last month\'s first and second place of the All employees board appear here with one button to print their certificates. It stays until the 10th: once printed (here or on the leaderboard) or after Done it only shrinks to one line with Print again.'],
-    ar: ['أفضل أداء في الشهر الماضي', 'من يوم 1 إلى يوم 10 من كل شهر يظهر هنا المركز الأول والثاني في لوحة «كل الموظفين» للشهر الماضي، مع زر واحد لطباعة شهاداتهم. يبقى حتى يوم 10: بعد طباعة الشهادات (من هنا أو من لوحة المتصدرين) أو الضغط على «تم» يتقلص فقط إلى سطر واحد مع زر «طباعة مرة أخرى».'] },
+    en: ['Best performers of last month', 'From the 1st to the 10th of every month, last month\'s first and second place of the All employees board appear here with one button to print their certificates and a 📄 PDF button that gives the same certificates as a file to send on WhatsApp or by e-mail. It stays until the 10th: once printed (here or on the leaderboard) or after Done it only shrinks to one line with Print again.'],
+    ar: ['أفضل أداء في الشهر الماضي', 'من يوم 1 إلى يوم 10 من كل شهر يظهر هنا المركز الأول والثاني في لوحة «كل الموظفين» للشهر الماضي، مع زر واحد لطباعة شهاداتهم وزر 📄 PDF يعطي الشهادات نفسها كملف لإرساله على واتساب أو بالبريد. يبقى حتى يوم 10: بعد طباعة الشهادات (من هنا أو من لوحة المتصدرين) أو الضغط على «تم» يتقلص فقط إلى سطر واحد مع زر «طباعة مرة أخرى».'] },
   { c: 'start', page: 'profile', target: 'profile-card',
     en: ['My profile', 'Correct your Arabic and English name and your phone, choose your language, then press Save. Your email and role are managed by HR. The version number at the bottom helps when you report a problem.'],
     ar: ['ملفي', 'صحّح اسمك بالعربية والإنجليزية ورقم هاتفك واختر اللغة ثم اضغط حفظ. البريد الإلكتروني والدور تديرهما الموارد البشرية. رقم الإصدار في الأسفل يفيد عند الإبلاغ عن مشكلة.'] },
@@ -10501,8 +10615,8 @@ const HV_TOUR_STEPS = [
     en: ['Leaderboard', 'Choose the month at the top. Sales team ranks the sales results of the sales reps (team leaders and managers are not ranked); All employees adds every category plus automatic attendance points for on-time days. Points per result are set by HR in Metrics & points.'],
     ar: ['لوحة المتصدرين', 'اختر الشهر من الأعلى. «فريق المبيعات» يرتب نتائج مندوبي المبيعات (قادة ومديرو الفريق لا يدخلون الترتيب)، و«كل الموظفين» يجمع كل الفئات مع نقاط حضور تلقائية عن أيام الالتزام بالموعد. نقاط كل نتيجة تحددها الموارد البشرية من «المؤشرات والنقاط».'] },
   { c: 'kpi', page: 'kpi', target: 'kpi-certs', action: 'kpi-certs', roles: ['ceo', 'hr'],
-    en: ['Best performer certificates', 'On the All employees board, CEOs and HR get the month\'s first and second place with a printable certificate each (A4, the Home Vacation beach design with the logo, gold lines, sun, seagull and island, both languages, certificate number). Choose the month at the top; equal points share the same place. A note warns while the month is still running or results still wait for approval, and a button jumps to last month\'s certificates while the current month has none yet. In the first 10 days of a new month the home page offers last month\'s certificates by itself.'],
-    ar: ['شهادات أفضل أداء', 'في لوحة «كل الموظفين» يظهر للمدير التنفيذي والموارد البشرية المركز الأول والثاني للشهر مع شهادة جاهزة للطباعة لكل فائز (A4 بتصميم هوم فاكيشن البحري: الشعار والخطوط الذهبية والشمس والنورس والجزيرة، باللغتين، برقم شهادة). اختر الشهر من الأعلى؛ النقاط المتساوية تعني المركز نفسه. تظهر ملاحظة إذا لم ينتهِ الشهر بعد أو إذا كانت هناك نتائج بانتظار الاعتماد، وزر ينقلك إلى شهادات الشهر الماضي ما دام الشهر الحالي بلا فائزين. وفي الأيام العشرة الأولى من كل شهر تعرض الصفحة الرئيسية شهادات الشهر الماضي تلقائياً.'] },
+    en: ['Best performer certificates', 'On the All employees board, CEOs and HR get the month\'s first and second place with a printable certificate each (A4, the Home Vacation beach design with the logo, gold lines, sun, seagull and island, both languages, certificate number) — 🖨️ prints it, 📄 PDF makes the same certificate as a file to send on WhatsApp or by e-mail. Choose the month at the top; equal points share the same place. A note warns while the month is still running or results still wait for approval, and a button jumps to last month\'s certificates while the current month has none yet. In the first 10 days of a new month the home page offers last month\'s certificates by itself.'],
+    ar: ['شهادات أفضل أداء', 'في لوحة «كل الموظفين» يظهر للمدير التنفيذي والموارد البشرية المركز الأول والثاني للشهر مع شهادة جاهزة للطباعة لكل فائز (A4 بتصميم هوم فاكيشن البحري: الشعار والخطوط الذهبية والشمس والنورس والجزيرة، باللغتين، برقم شهادة) — 🖨️ يطبعها و📄 PDF يعطي الشهادة نفسها كملف لإرساله على واتساب أو بالبريد. اختر الشهر من الأعلى؛ النقاط المتساوية تعني المركز نفسه. تظهر ملاحظة إذا لم ينتهِ الشهر بعد أو إذا كانت هناك نتائج بانتظار الاعتماد، وزر ينقلك إلى شهادات الشهر الماضي ما دام الشهر الحالي بلا فائزين. وفي الأيام العشرة الأولى من كل شهر تعرض الصفحة الرئيسية شهادات الشهر الماضي تلقائياً.'] },
   { c: 'kpi', page: 'kpi', target: 'kpi-add', action: 'kpi-tab-mine',
     en: ['Log a result', 'Under My results, log what you achieved (a lead, a viewing, a closing … with the deal value when asked). It counts once your manager or HR approves it, and you can delete it while it is pending.'],
     ar: ['تسجيل نتيجة', 'من «نتائجي» سجّل ما حققته (عميل محتمل أو معاينة أو إغلاق… مع قيمة الصفقة عند الطلب). تُحتسب بعد اعتماد مديرك أو الموارد البشرية، ويمكنك حذفها طالما لم تُعتمد.'] },
@@ -10839,7 +10953,7 @@ function App() {
       <PresenceModal live={live} toast={toast} />
       <Shell me={me} page={page} setPage={setPage} onSignOut={() => sb.auth.signOut()}>
         {ready && ['dashboard', 'me', 'kpi'].includes(page) && <EngazReminder me={me} data={data} page={page} setPage={setPage} />}
-        {ready && page === 'dashboard' && ['ceo', 'hr'].includes(me.role) && <CertReminder me={me} data={data} setPage={setPage} />}
+        {ready && page === 'dashboard' && ['ceo', 'hr'].includes(me.role) && <CertReminder me={me} data={data} setPage={setPage} toast={toast} />}
         {!ready ? <Empty text={t.loading} />
           : !allowed ? <Card><Empty text={t.noPermission} /></Card>
           : page === 'dashboard' ? (me.role === 'staff' ? <MyPage {...shared} setPage={setPage} /> : <Dashboard {...shared} />)

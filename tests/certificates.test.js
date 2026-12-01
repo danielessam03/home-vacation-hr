@@ -165,6 +165,10 @@ page = performerCertHtml([mk({ nameEn: 'Mohamed Abdelrahman Abdelaziz Elsayed Ma
 ok(page.includes('class="nm-en s3"') && page.includes('class="nm-ar s2"') && page.includes('function shrink()'), 'long names are made smaller (and shrunk to one line)');
 page = performerCertHtml([mk({ nameEn: '' })], art, 'x', false);
 ok(!page.includes('class="nm-en') && page.includes('class="nm-ar"'), 'Arabic name only');
+/* v3.81: the PDF maker draws the page in a hidden frame — no auto-print there, and it tells the parent when it is ready */
+page = performerCertHtml([mk()], art, 'x', false, true);
+ok(!page.includes('setTimeout(function(){window.print()}') && page.includes('hv-cert-ready'), 'noPrint page: no auto-print, ready message');
+ok(performerCertHtml([mk()], art, 'x', false).includes('setTimeout(function(){window.print()}'), 'print page still auto-prints');
 for (let m = 1; m <= 12; m++) ok(performerCertHtml([mk({ m })], art, 'x', false).includes(lib.CERT_MONTHS.ar[m - 1] + ' 2026'), 'month ' + m);
 
 console.log('certificates: all ' + checks + ' checks passed');
