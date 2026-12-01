@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.79';
+const APP_VERSION = 'v3.80';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -8517,8 +8517,8 @@ function performerCertHtml(certs, art, issued, lockup) {
         names + squiggle +
         '<p class="b-en">' + enBody + '</p>' +
         '<p class="b-ar" dir="rtl" lang="ar">' + arBody + '</p>' +
+        badge(c, k) +   /* v3.80: in the column, so it can never cover the text */
       '</div>' +
-      badge(c, k) +
       '<div class="sig l"><i></i><b>Chief Executive Officer</b><span dir="rtl" lang="ar">المدير التنفيذي</span></div>' +
       '<div class="sig r"><i></i><b>HR Manager</b><span dir="rtl" lang="ar">مدير الموارد البشرية</span></div>' +
       '<div class="meta">Certificate No. ' + esc(c.no) + ' &nbsp;·&nbsp; Issued ' + esc(issued) + ' &nbsp;·&nbsp; Hurghada, Egypt &nbsp;·&nbsp; home-vacation.com</div>' +
@@ -8539,7 +8539,7 @@ function performerCertHtml(certs, art, issued, lockup) {
     '.sun{position:absolute;left:22mm;top:31mm;width:25mm;transform:rotate(-6deg)}' +
     '.gull{position:absolute;right:22mm;top:44mm;width:27mm;transform:scaleX(-1) rotate(-4deg)}' +
     '.beach{position:absolute;left:0;bottom:0;width:297mm}' +
-    '.in{position:absolute;left:44mm;right:44mm;top:9mm;display:flex;flex-direction:column;align-items:center;text-align:center}' +
+    '.in{position:absolute;left:44mm;right:44mm;top:9mm;min-height:143mm;display:flex;flex-direction:column;align-items:center;text-align:center}' +
     '.logo{height:24mm;width:auto;margin-bottom:1.6mm}.logo.lockup{height:11mm;margin:6mm 0 5mm}' +
     '.eyebrow{display:flex;align-items:center;gap:3mm;font-weight:700;font-size:7.8pt;letter-spacing:.36em;color:#A88528}.eyebrow [lang=ar]{letter-spacing:0;font-size:9.6pt}' +
     '.eyebrow i{width:1.4mm;height:1.4mm;background:#D5B454;border-radius:50%}' +
@@ -8559,7 +8559,7 @@ function performerCertHtml(certs, art, issued, lockup) {
     '.sig{position:absolute;top:138mm;width:52mm;display:flex;flex-direction:column;align-items:center;gap:.3mm}.sig.l{left:70mm}.sig.r{right:70mm}' +
     '.sig i{display:block;width:100%;height:10mm;border-bottom:.35mm solid #8a9aa3;margin-bottom:1.4mm}' +
     '.sig b{font-size:8.4pt;font-weight:700;color:#1d3b4a;letter-spacing:.03em}.sig span{font-size:9pt;color:#5b6b75}' +
-    '.badge{position:absolute;left:50%;top:127mm;width:25mm;height:25mm;margin-left:-12.5mm;transform:rotate(-8deg);filter:drop-shadow(0 .7mm .8mm rgba(0,0,0,.2))}' +
+    '.badge{flex:none;width:25mm;height:25mm;margin-top:auto;padding-top:2mm;box-sizing:content-box;transform:rotate(-8deg);filter:drop-shadow(0 .7mm .8mm rgba(0,0,0,.2))}' +
     '.b-n{font:700 33px Fredoka,Montserrat,Arial,sans-serif;fill:#6B3E00}.b-sup{font-size:13px}' +
     '.b-p{font:700 7.2px Montserrat,Arial,sans-serif;letter-spacing:2.2px;fill:#7A4A00}' +
     '.b-a{font:700 8.6px Cairo,Arial,sans-serif;fill:#7A4A00}' +
