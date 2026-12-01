@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.77';
+const APP_VERSION = 'v3.78';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -374,7 +374,7 @@ const T = {
     certNotOver: 'This month is not over yet — the ranking can still change until {d}.', certPending: '{n} result(s) from {m} still wait for approval — approve or reject them first so the ranking is final.',
     certNone: 'Nobody has points on the All employees board this month — there is no certificate to print.',
     certAttErr: 'The attendance points could not be loaded, so the ranking is not complete — reload the page and try again.',
-    certRemTitle: 'Best performers of {m} — the certificates are ready', certRemOpen: 'Open the leaderboard', certRemDone: 'Done, hide this',
+    certRemTitle: 'Best performers of {m} — the certificates are ready', certRemOpen: 'Open the leaderboard', certRemDone: 'Done, make this smaller', certRemPrinted: 'Best performers of {m}: {w} — certificates printed', certReprint: 'Print again', certPrevBtn: 'Show last month\'s certificates ({m})', certPrevHint: 'This month has no winners yet. The certificates of {m} are ready:',
     dealValue: 'Deal value (EGP)', referenceLbl: 'Client / unit', quantityLbl: 'Quantity',
     kpiStatus: { pending: 'Pending approval', approved: 'Approved', rejected: 'Rejected' },
     perUnit: 'Points per unit', perMillion: 'Points per 1M EGP value', hasValue: 'Carries deal value',
@@ -656,7 +656,7 @@ const T = {
     certNotOver: 'لم ينتهِ الشهر بعد — قد يتغير الترتيب حتى {d}.', certPending: 'نتائج من شهر {m} بانتظار الاعتماد ({n}) — اعتمدها أو ارفضها أولاً ليصبح الترتيب نهائياً.',
     certNone: 'لا يوجد أحد لديه نقاط في لوحة «كل الموظفين» هذا الشهر — لا توجد شهادات للطباعة.',
     certAttErr: 'تعذّر تحميل نقاط الحضور، لذلك الترتيب غير مكتمل — أعد تحميل الصفحة وحاول مرة أخرى.',
-    certRemTitle: 'أفضل أداء لشهر {m} — الشهادات جاهزة', certRemOpen: 'فتح لوحة المتصدرين', certRemDone: 'تم، إخفاء',
+    certRemTitle: 'أفضل أداء لشهر {m} — الشهادات جاهزة', certRemOpen: 'فتح لوحة المتصدرين', certRemDone: 'تم، تصغير', certRemPrinted: 'أفضل أداء لشهر {m}: {w} — تمت طباعة الشهادات', certReprint: 'طباعة مرة أخرى', certPrevBtn: 'عرض شهادات الشهر الماضي ({m})', certPrevHint: 'لا يوجد فائزون في هذا الشهر بعد. شهادات شهر {m} جاهزة:',
     dealValue: 'قيمة الصفقة (ج.م)', referenceLbl: 'العميل / الوحدة', quantityLbl: 'العدد',
     kpiStatus: { pending: 'بانتظار الاعتماد', approved: 'معتمد', rejected: 'مرفوض' },
     perUnit: 'نقاط لكل وحدة', perMillion: 'نقاط لكل مليون ج.م', hasValue: 'يحمل قيمة صفقة',
@@ -8611,7 +8611,9 @@ function CertReminder({ me, data, setPage }) {
   const ym = y + '-' + pad2(m);
   const [, setHidden] = useState(0);            // re-render after Done / Print
   const [res, setRes] = useState(null);         // { ym, metrics, entries, att } — only used for the month it was loaded for
-  const active = ['ceo', 'hr'].includes(me.role) && now.getDate() <= 10 && !certIsDone(ym, me.id);
+  /* v3.78: the reminder never disappears before the 10th — once printed (or Done) it only shrinks to one line */
+  const active = ['ceo', 'hr'].includes(me.role) && now.getDate() <= 10;
+  const done = certIsDone(ym, me.id);
   useEffect(() => {
     if (!active) return;
     const from = ym + '-01', to = ym + '-' + pad2(new Date(y, m, 0).getDate());
@@ -8635,6 +8637,14 @@ function CertReminder({ me, data, setPage }) {
   const hide = () => { certSetDone(ym, me.id); setHidden((n) => n + 1); };
   const print = () => { if (!printPerformerCerts(performerCerts(podium, data.employees, y, m))) return window.alert(t.prPopup); hide(); };
   const open = () => { setPage('kpi'); setTimeout(() => window.dispatchEvent(new CustomEvent('hv-tour', { detail: { action: 'kpi-certs-' + ym } })), 400); };
+  const winners = podium.map((p) => (p.place === 1 ? '🥇 ' : '🥈 ') + eName(empById(p.employee_id))).join(' · ');
+  if (done) return (   /* already printed: one quiet line, still with Print again + the leaderboard */
+    <div data-tour="cert-reminder" className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+      <span className="min-w-0 flex-1">🎖️ {t.certRemPrinted.replace('{m}', mLabel).replace('{w}', winners)}</span>
+      <Btn size="sm" variant="outline" onClick={print}>🖨️ {t.certReprint}</Btn>
+      <Btn size="sm" variant="ghost" onClick={open}>{t.certRemOpen}</Btn>
+    </div>
+  );
   return (
     <div data-tour="cert-reminder" className="rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white p-3 text-sm text-slate-800">
       <p className="font-semibold">🏆 {t.certRemTitle.replace('{m}', mLabel)}</p>
@@ -8706,6 +8716,23 @@ function KpiPage({ me, data, toast, audit }) {
   const monthOpen = localDay(new Date()) <= mLast;
   const monthPending = (entries || []).filter((x) => x.status === 'pending' && boards.company.some((b) => b.employee_id === x.employee_id)).length;
   const certsReady = entries !== null && att !== null && mReady;
+  /* v3.78: the page opens on the current month, so on the 1st the card looked empty — offer the last finished month's
+     certificates with one tap (loaded quietly; only shown when that month really has winners) */
+  const prevM = month.m === 1 ? { y: month.y - 1, m: 12 } : { y: month.y, m: month.m - 1 };
+  const [prevPodium, setPrevPodium] = useState(null);   // { ym, podium } of the month before the chosen one
+  useEffect(() => {
+    if (!isHr || boardKind !== 'company' || !mReady) return;
+    const pf = prevM.y + '-' + pad2(prevM.m) + '-01', pl = prevM.y + '-' + pad2(prevM.m) + '-' + pad2(new Date(prevM.y, prevM.m, 0).getDate());
+    let live = true;
+    Promise.all([loadKpiEntries(pf, pl), sb.rpc('kpi_attendance', { p_from: pf, p_to: pl })]).then(([a, b]) => {
+      if (!live || a.error || b.error) return;
+      const bd = buildKpiBoards({ entries: a.data || [], metrics, att: b.data || [], employees: data.employees, departments: data.departments, nameOf: (id) => eName(empById(id)) });
+      setPrevPodium({ ym: pf.slice(0, 7), podium: kpiPodium(bd.company) });
+    });
+    return () => { live = false; };
+  }, [mFirst, isHr, boardKind, mReady]);
+  const prevReady = prevPodium && prevPodium.ym === prevM.y + '-' + pad2(prevM.m) && prevPodium.podium.length > 0;
+  const prevLabel = CERT_MONTHS[lang === 'ar' ? 'ar' : 'en'][prevM.m - 1] + ' ' + prevM.y;
   const printCerts = (list) => {
     if (!printPerformerCerts(list)) return window.alert(t.prPopup);
     if (list.length === certs.length) certSetDone(month.y + '-' + pad2(month.m), me.id);   // all printed: the home reminder hides too
@@ -8824,6 +8851,12 @@ function KpiPage({ me, data, toast, audit }) {
               <p className="text-xs text-slate-500">{t.certHint}</p>
               {!certsReady ? <Empty text={t.loading} /> : attErr ? <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs text-rose-800">⚠️ {t.certAttErr}</p> : (<>
               {monthOpen && <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">{t.certNotOver.replace('{d}', mLast)}</p>}
+              {prevReady && (monthOpen || podium.length === 0) && (
+                <div className="mt-2 rounded-lg border border-brand-200 bg-brand-50 p-2 text-xs text-brand-900">
+                  {podium.length === 0 && <p className="mb-1">{t.certPrevHint.replace('{m}', prevLabel)}</p>}
+                  <Btn size="sm" onClick={() => setMonth(prevM)}>🎖️ {t.certPrevBtn.replace('{m}', prevLabel)}</Btn>
+                </div>
+              )}
               {monthPending > 0 && <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">⚠️ {t.certPending.replace('{n}', monthPending).replace('{m}', CERT_MONTHS[lang === 'ar' ? 'ar' : 'en'][month.m - 1] + ' ' + month.y)}</p>}
               {podium.length === 0 ? <Empty text={t.certNone} /> : (
                 <>
@@ -10354,8 +10387,8 @@ const HV_TOUR_STEPS = [
     en: ['Dashboard numbers & alerts', 'Active employees, system users, branches and this year\'s holidays at a glance. Below them, contracts, probation periods and employee documents that end within 60 days are listed — red means already expired.'],
     ar: ['أرقام الرئيسية والتنبيهات', 'عدد الموظفين النشطين والمستخدمين والفروع والعطلات الرسمية لهذا العام في لمحة. وتحتها تظهر العقود وفترات الاختبار ومستندات الموظفين التي تنتهي خلال 60 يوماً، واللون الأحمر يعني أنها انتهت بالفعل.'] },
   { c: 'start', page: 'dashboard', target: 'cert-reminder', roles: ['ceo', 'hr'],
-    en: ['Best performers of last month', 'From the 1st to the 10th of every month, last month\'s first and second place of the All employees board appear here with one button to print their certificates. It hides once the certificates are printed (here or on the leaderboard) or when you tap Done.'],
-    ar: ['أفضل أداء في الشهر الماضي', 'من يوم 1 إلى يوم 10 من كل شهر يظهر هنا المركز الأول والثاني في لوحة «كل الموظفين» للشهر الماضي، مع زر واحد لطباعة شهاداتهم. يختفي بعد طباعة الشهادات (من هنا أو من لوحة المتصدرين) أو عند الضغط على «تم».'] },
+    en: ['Best performers of last month', 'From the 1st to the 10th of every month, last month\'s first and second place of the All employees board appear here with one button to print their certificates. It stays until the 10th: once printed (here or on the leaderboard) or after Done it only shrinks to one line with Print again.'],
+    ar: ['أفضل أداء في الشهر الماضي', 'من يوم 1 إلى يوم 10 من كل شهر يظهر هنا المركز الأول والثاني في لوحة «كل الموظفين» للشهر الماضي، مع زر واحد لطباعة شهاداتهم. يبقى حتى يوم 10: بعد طباعة الشهادات (من هنا أو من لوحة المتصدرين) أو الضغط على «تم» يتقلص فقط إلى سطر واحد مع زر «طباعة مرة أخرى».'] },
   { c: 'start', page: 'profile', target: 'profile-card',
     en: ['My profile', 'Correct your Arabic and English name and your phone, choose your language, then press Save. Your email and role are managed by HR. The version number at the bottom helps when you report a problem.'],
     ar: ['ملفي', 'صحّح اسمك بالعربية والإنجليزية ورقم هاتفك واختر اللغة ثم اضغط حفظ. البريد الإلكتروني والدور تديرهما الموارد البشرية. رقم الإصدار في الأسفل يفيد عند الإبلاغ عن مشكلة.'] },
@@ -10466,8 +10499,8 @@ const HV_TOUR_STEPS = [
     en: ['Leaderboard', 'Choose the month at the top. Sales team ranks the sales results of the sales reps (team leaders and managers are not ranked); All employees adds every category plus automatic attendance points for on-time days. Points per result are set by HR in Metrics & points.'],
     ar: ['لوحة المتصدرين', 'اختر الشهر من الأعلى. «فريق المبيعات» يرتب نتائج مندوبي المبيعات (قادة ومديرو الفريق لا يدخلون الترتيب)، و«كل الموظفين» يجمع كل الفئات مع نقاط حضور تلقائية عن أيام الالتزام بالموعد. نقاط كل نتيجة تحددها الموارد البشرية من «المؤشرات والنقاط».'] },
   { c: 'kpi', page: 'kpi', target: 'kpi-certs', action: 'kpi-certs', roles: ['ceo', 'hr'],
-    en: ['Best performer certificates', 'On the All employees board, CEOs and HR get the month\'s first and second place with a printable certificate each (A4, the Home Vacation beach design with the logo, gold lines, sun, seagull and island, both languages, certificate number). Choose the month at the top; equal points share the same place. A note warns while the month is still running or results still wait for approval. In the first 10 days of a new month the home page offers last month\'s certificates by itself.'],
-    ar: ['شهادات أفضل أداء', 'في لوحة «كل الموظفين» يظهر للمدير التنفيذي والموارد البشرية المركز الأول والثاني للشهر مع شهادة جاهزة للطباعة لكل فائز (A4 بتصميم هوم فاكيشن البحري: الشعار والخطوط الذهبية والشمس والنورس والجزيرة، باللغتين، برقم شهادة). اختر الشهر من الأعلى؛ النقاط المتساوية تعني المركز نفسه. تظهر ملاحظة إذا لم ينتهِ الشهر بعد أو إذا كانت هناك نتائج بانتظار الاعتماد. وفي الأيام العشرة الأولى من كل شهر تعرض الصفحة الرئيسية شهادات الشهر الماضي تلقائياً.'] },
+    en: ['Best performer certificates', 'On the All employees board, CEOs and HR get the month\'s first and second place with a printable certificate each (A4, the Home Vacation beach design with the logo, gold lines, sun, seagull and island, both languages, certificate number). Choose the month at the top; equal points share the same place. A note warns while the month is still running or results still wait for approval, and a button jumps to last month\'s certificates while the current month has none yet. In the first 10 days of a new month the home page offers last month\'s certificates by itself.'],
+    ar: ['شهادات أفضل أداء', 'في لوحة «كل الموظفين» يظهر للمدير التنفيذي والموارد البشرية المركز الأول والثاني للشهر مع شهادة جاهزة للطباعة لكل فائز (A4 بتصميم هوم فاكيشن البحري: الشعار والخطوط الذهبية والشمس والنورس والجزيرة، باللغتين، برقم شهادة). اختر الشهر من الأعلى؛ النقاط المتساوية تعني المركز نفسه. تظهر ملاحظة إذا لم ينتهِ الشهر بعد أو إذا كانت هناك نتائج بانتظار الاعتماد، وزر ينقلك إلى شهادات الشهر الماضي ما دام الشهر الحالي بلا فائزين. وفي الأيام العشرة الأولى من كل شهر تعرض الصفحة الرئيسية شهادات الشهر الماضي تلقائياً.'] },
   { c: 'kpi', page: 'kpi', target: 'kpi-add', action: 'kpi-tab-mine',
     en: ['Log a result', 'Under My results, log what you achieved (a lead, a viewing, a closing … with the deal value when asked). It counts once your manager or HR approves it, and you can delete it while it is pending.'],
     ar: ['تسجيل نتيجة', 'من «نتائجي» سجّل ما حققته (عميل محتمل أو معاينة أو إغلاق… مع قيمة الصفقة عند الطلب). تُحتسب بعد اعتماد مديرك أو الموارد البشرية، ويمكنك حذفها طالما لم تُعتمد.'] },
