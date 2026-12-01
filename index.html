@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.78';
+const APP_VERSION = 'v3.79';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -232,7 +232,7 @@ const T = {
     earlyRules: 'Early-leave rules', earlyDedLbl: 'Left early', earlyMinLbl: 'Early', tierBefore: 'Minutes before the shift end', earlyRulesHint: 'Leaving before the shift end is penalised by the highest tier reached, once per day, unless a "leaving early" note was accepted. A missing check-out is flagged, not penalised.',
     breakRules: 'Break rules', breakMax: 'Daily break allowance (minutes)', tierOver: 'Over the allowance by (minutes)', breakDedLbl: 'Break overrun', breakOverLbl: 'over', breakLeft: 'left of your break', breakExceeded: 'Break allowance exceeded by',
     breakRulesHint: 'All breaks of the day add up. Minutes over the allowance are penalised by the highest tier reached, once per day. An accepted "longer break" note skips the break tiers for that day.',
-    attRules: 'Lateness rules', tierFrom: 'From minute', tierKind: 'Penalty', tierValue: 'Value', tierLabel: 'Label', addTier: 'Add tier', resetDefaults: 'Reset to defaults',
+    rulesReadOnly: 'Read-only view for accounting: these are the rates behind every attendance deduction and fuel compensation. Only the CEO / HR can change them.', attRules: 'Lateness rules', tierFrom: 'From minute', tierKind: 'Penalty', tierValue: 'Value', tierLabel: 'Label', addTier: 'Add tier', resetDefaults: 'Reset to defaults',
     tierKinds: { none: 'Notice only (no deduction)', minutes: 'Deduct the late minutes (× factor)', hours: 'Deduct fixed hours', day_fraction: 'Deduct part of a day (0.5 = half day)' },
     rulesHint: 'Minutes count from the shift start time. The highest tier reached applies once per day. An accepted late note skips all tiers for that day. Changes apply to payroll runs created or recalculated from now on.',
     lateDaysLbl: 'late days',
@@ -514,7 +514,7 @@ const T = {
     earlyRules: 'قواعد الانصراف المبكر', earlyDedLbl: 'انصراف مبكر', earlyMinLbl: 'مبكر', tierBefore: 'الدقائق قبل نهاية الوردية', earlyRulesHint: 'الانصراف قبل نهاية الوردية يُعاقب بأعلى شريحة يصل إليها الموظف مرة واحدة في اليوم، إلا إذا قُبل إذن "انصراف مبكر". البصمة الناقصة تُعلَّم ولا تُعاقب.',
     breakRules: 'قواعد الاستراحة', breakMax: 'الاستراحة المسموحة يومياً (دقائق)', tierOver: 'تجاوز المسموح بـ (دقائق)', breakDedLbl: 'تجاوز الاستراحة', breakOverLbl: 'تجاوز', breakLeft: 'متبقية من استراحتك', breakExceeded: 'تجاوزت الاستراحة المسموحة بـ',
     breakRulesHint: 'تُجمع كل استراحات اليوم. الدقائق الزائدة عن المسموح تُعاقب بأعلى شريحة يصل إليها الموظف مرة واحدة في اليوم. الإذن المقبول بـ"استراحة أطول" يلغي شرائح الاستراحة في ذلك اليوم.',
-    attRules: 'قواعد التأخير', tierFrom: 'من الدقيقة', tierKind: 'الجزاء', tierValue: 'القيمة', tierLabel: 'التسمية', addTier: 'إضافة شريحة', resetDefaults: 'استعادة الافتراضي',
+    rulesReadOnly: 'عرض للقراءة فقط للحسابات: هذه هي المعدلات التي تُحسب بها كل خصومات الحضور وبدل الوقود. التعديل للمدير التنفيذي / الموارد البشرية فقط.', attRules: 'قواعد التأخير', tierFrom: 'من الدقيقة', tierKind: 'الجزاء', tierValue: 'القيمة', tierLabel: 'التسمية', addTier: 'إضافة شريحة', resetDefaults: 'استعادة الافتراضي',
     tierKinds: { none: 'إنذار فقط (بدون خصم)', minutes: 'خصم دقائق التأخير (× معامل)', hours: 'خصم ساعات ثابتة', day_fraction: 'خصم جزء من يوم (0.5 = نصف يوم)' },
     rulesHint: 'تُحسب الدقائق من بداية الوردية. تُطبَّق أعلى شريحة يصل إليها الموظف مرة واحدة في اليوم. الإذن المقبول يلغي كل الشرائح في ذلك اليوم. تسري التغييرات على مسيرات الرواتب التي تُنشأ أو يُعاد احتسابها من الآن.',
     lateDaysLbl: 'أيام تأخير',
@@ -3090,7 +3090,8 @@ function AttendancePage({ me, data, refresh, toast, audit, live, initialTab }) {
     ...(admin ? [{ k: 'live', label: '🟢 ' + t.liveBoard }, { k: 'review', label: t.reviewTab }] : []),
     ...((myEmp && !myEmp.attendance_exempt) || admin ? [{ k: 'exceptions', label: '⏰ ' + t.excTab }] : []),
     ...(admin ? [{ k: 'totals', label: 'Σ ' + t.totalsTab }] : []),
-    ...(isHr ? [{ k: 'lock', label: t.lockTab }, { k: 'rules', label: '⚙️ ' + t.attRules }] : []),
+    ...(isHr ? [{ k: 'lock', label: t.lockTab }] : []),
+    ...(isHr || me.role === 'accountant' ? [{ k: 'rules', label: '⚙️ ' + t.attRules }] : []),   /* v3.79: the accountant reads the rates */
   ];
   const [tab, setTab] = useState(initialTab && tabs.some((x) => x.k === initialTab) ? initialTab : (tabs.length ? tabs[0].k : 'none'));
   const [missingSignal, setMissingSignal] = useState(0);   // 🔔 "Missing check-outs to decide" → Review tab in its missing view
@@ -3126,7 +3127,7 @@ function AttendancePage({ me, data, refresh, toast, audit, live, initialTab }) {
       {tab === 'lock' && <LockTab me={me} data={data} toast={toast} audit={audit} />}
       {tab === 'exceptions' && <ExceptionsTab me={me} myEmp={myEmp} data={data} toast={toast} audit={audit} eName={eName} admin={admin} isHr={isHr} />}
       {tab === 'totals' && <AttendanceTotalsTab me={me} data={data} eName={eName} toast={toast} audit={audit} />}
-      {tab === 'rules' && <AttendanceRulesTab me={me} data={data} refresh={refresh} toast={toast} audit={audit} />}
+      {tab === 'rules' && <AttendanceRulesTab me={me} data={data} refresh={refresh} toast={toast} audit={audit} readOnly={!isHr} />}
     </>
   );
 }
@@ -3390,7 +3391,8 @@ function AttendanceRulesTab(props) {
   const shift = props.data.shifts.find((x) => x.is_active) || props.data.shifts[0];
   const example = (m) => { const tr = lateTierFor({ tiers: sorted }, m); return tr ? ((lang === 'ar' ? tr.label_ar : tr.label_en) || tr.kind) : '—'; };
   return (
-    <>
+    <fieldset disabled={!!props.readOnly} className={cx('min-w-0 space-y-4 border-0 p-0', props.readOnly && '[&_button]:hidden [&_input]:bg-slate-50 [&_select]:bg-slate-50')}>
+      {props.readOnly && <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-800">👁️ {t.rulesReadOnly}</p>}
       <p className="rounded-xl bg-brand-50 p-3 text-xs text-brand-900">{t.rulesHint}</p>
       <Card tour="rules-late" title={t.attRules} action={<Btn size="sm" variant="soft" onClick={() => setTiers([...tiers, { from_minutes: (sorted.length ? Number(sorted[sorted.length - 1].from_minutes) + 30 : 15), kind: 'hours', value: 1, label_en: '', label_ar: '' }])}>+ {t.addTier}</Btn>}>
         <div className="space-y-3">
@@ -3522,7 +3524,7 @@ function AttendanceRulesTab(props) {
           {[10, 20, 45, 90].map((m) => <li key={m} className="rounded-xl bg-slate-50 p-2 text-center"><div className="text-xs text-slate-500">+{m} {t.minutesLbl}</div><div className="font-semibold text-slate-800">{example(m)}</div></li>)}
         </ul>
       </Card>
-    </>
+    </fieldset>
   );
 }
 
@@ -10467,9 +10469,9 @@ const HV_TOUR_STEPS = [
   { c: 'att', page: 'attendance', target: 'rules-fuel', action: 'att-tab-rules', roles: ['ceo', 'hr'],
     en: ['Fuel compensation for personal cars', 'Benzine 92 price (EGP per litre) × kilometres of the trip ÷ 7 — Daniel\'s rule; 7 stands for the usual 7 litres per 100 km. Keep the price list current: whenever the government changes the price, add a line with the new price and the date it starts. Every trip uses the price of its own day, so old trips never change. The amount shows on each personal-car trip and in the month totals of My HR and Attendance → Trips; it is information for HR, payroll does not add it by itself.'],
     ar: ['تعويض البنزين للسيارات الشخصية', 'سعر بنزين 92 (جنيه لليتر) × كيلومترات المشوار ÷ 7 — قاعدة دانيال؛ و7 تمثل الاستهلاك المعتاد 7 لتر لكل 100 كم. حدّث قائمة الأسعار: كلما غيّرت الحكومة السعر أضف سطرًا بالسعر الجديد وتاريخ بدايته. كل مشوار يستخدم سعر يومه، فالمشاوير القديمة لا تتغير. المبلغ يظهر على كل مشوار بالسيارة الشخصية وفي إجمالي الشهر في «خدمتي» و«الحضور ← المشاوير»؛ وهو معلومة للموارد البشرية ولا تضيفه الرواتب تلقائيًا.'] },
-  { c: 'att', page: 'attendance', target: 'rules-late', action: 'att-tab-rules', roles: ['ceo', 'hr'],
-    en: ['Lateness, break & early-leave rules', 'Set the lateness tiers (from which minute, which penalty), the daily break allowance with its tiers, and the early-leave tiers. Monthly excuse limit caps how many hours and how many excuses an employee may have accepted per month (beyond it only the CEO can accept). At the bottom, Missing check-out sets how many days a missing punch may wait for a decision and the default penalty that applies if nobody decides. The highest tier reached applies once per day; changes affect payroll runs created or recalculated afterwards.'],
-    ar: ['قواعد التأخير والاستراحة والانصراف المبكر', 'حدد شرائح التأخير (من أي دقيقة وما الجزاء)، ورصيد الاستراحة اليومي وشرائحه، وشرائح الانصراف المبكر. و«الحد الشهري للأذونات» يحدد كم ساعة وكم إذناً يمكن قبولها للموظف في الشهر (بعده لا يقبل إلا المدير التنفيذي). وفي الأسفل «بصمة الانصراف الناقصة» تحدد عدد الأيام المتاحة للقرار والجزاء الافتراضي إذا لم يُتخذ قرار. تُطبق أعلى شريحة مرة واحدة في اليوم، والتغيير يسري على مسيرات الرواتب التي تُنشأ أو يُعاد حسابها بعده.'] },
+  { c: 'att', page: 'attendance', target: 'rules-late', action: 'att-tab-rules', roles: ['ceo', 'hr', 'accountant'],
+    en: ['Lateness, break & early-leave rules', 'The accountant sees these rules read-only — they are the rates behind every deduction in Totals and Payroll. Set the lateness tiers (from which minute, which penalty), the daily break allowance with its tiers, and the early-leave tiers. Monthly excuse limit caps how many hours and how many excuses an employee may have accepted per month (beyond it only the CEO can accept). At the bottom, Missing check-out sets how many days a missing punch may wait for a decision and the default penalty that applies if nobody decides. The highest tier reached applies once per day; changes affect payroll runs created or recalculated afterwards.'],
+    ar: ['قواعد التأخير والاستراحة والانصراف المبكر', 'يرى المحاسب هذه القواعد للقراءة فقط — فهي المعدلات التي تُحسب بها كل الخصومات في الإجماليات والرواتب. حدد شرائح التأخير (من أي دقيقة وما الجزاء)، ورصيد الاستراحة اليومي وشرائحه، وشرائح الانصراف المبكر. و«الحد الشهري للأذونات» يحدد كم ساعة وكم إذناً يمكن قبولها للموظف في الشهر (بعده لا يقبل إلا المدير التنفيذي). وفي الأسفل «بصمة الانصراف الناقصة» تحدد عدد الأيام المتاحة للقرار والجزاء الافتراضي إذا لم يُتخذ قرار. تُطبق أعلى شريحة مرة واحدة في اليوم، والتغيير يسري على مسيرات الرواتب التي تُنشأ أو يُعاد حسابها بعده.'] },
 
   /* ---------- leave ---------- */
   { c: 'leave', page: 'leave', target: 'leave-balance', action: 'leave-tab-mine',
