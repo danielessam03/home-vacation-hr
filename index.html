@@ -74,7 +74,7 @@ tailwind.config = {
                income tax brackets, social insurance, audit log.
    ===================================================================== */
 
-const APP_VERSION = 'v3.82';
+const APP_VERSION = 'v3.83';
 
 /* ---------------------------------------------------------------------
    CONFIG -- Supabase project.
@@ -138,7 +138,7 @@ const T = {
       note: 'Note (optional)', notePh: 'e.g. sent by email at 3 pm', show: 'Show', hide: 'Hide', last: 'Latest', banner: 'You have {n} open task(s)', bannerLate: '{n} late', loadErr: 'The task list is not ready yet.',
       status: { todo: 'To do', doing: 'In progress', done: 'Done', cancelled: 'Cancelled' }, prio: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
       general: 'General tasks', newFile: 'New file', editFile: 'Edit file', fileName: 'File name', fileNamePh: 'e.g. Solymar', fileDesc: 'What this file is about (optional)', fileHint: 'A file holds a series of tasks (e.g. everything to do for Solymar). It reaches 100% when every task is done.', fileNameReq: 'Give the file a name.', fileDeleteQ: 'Delete the file "{name}"? Its tasks move to General tasks.',
-      addTask: 'Add task', taskTitle: 'Task', taskDesc: 'Details (optional)', who: 'Who does it', whoMany: 'Who does it (tap one or more — each gets their own copy)', priority: 'Priority', inFile: 'In file', addHint: 'The person gets a 🔔 notification and sees it in their tasks.', titleReq: 'Write the task.', whoReq: 'Choose who does it.', move: 'Move to file', remove: 'Remove', repeat: '🔁 Repeat every day', repeatHint: 'A fresh copy for the day appears every day for this person, until the task is removed.', daily: 'every day', cancelRepeatQ: 'Remove this task? That also stops its daily repeat.',
+      addTask: 'Add task', taskTitle: 'Task', taskDesc: 'Details (optional)', who: 'Who does it', whoMany: 'Who does it (tap one or more — each gets their own copy)', priority: 'Priority', inFile: 'In file', addHint: 'The person gets a 🔔 notification and sees it in their tasks.', titleReq: 'Write the task.', whoReq: 'Choose who does it.', move: 'Move to file', remove: 'Remove', repeat: '🔁 Repeat every day', repeatHint: 'A fresh copy for the day appears every day for this person, until the task is removed.', daily: 'every day', cancelRepeatQ: 'Remove this task? That also stops its daily repeat.', edit: 'Edit', editTask: 'Edit task', editHint: 'The change shows to the person at once. If you pick another person, they get the 🔔. For a daily task the change also goes into tomorrow\'s copies; unticking Repeat stops the series.',
       boardHint: 'A task moves To do → In progress → Done: the person taps Start, then Done ✓. Done is final.', doneOf: 'done', completedOn: 'completed on', avgTime: 'Avg. time per task', totalTime: 'Total time', lateDone: 'done late', startedAt: 'started', allDone: 'all done',
       err: { TASK_CLOSED: 'This task is already closed.', NOT_YOUR_TASK: 'This task is not yours.', BAD_STATUS: 'You cannot do that with this task.', TASK_NOT_FOUND: 'Task not found.', NOT_ALLOWED: 'You cannot do that.', FILE_NOT_FOUND: 'File not found.', EMPLOYEE_REQUIRED: 'Choose who does it.', TITLE_REQUIRED: 'Write the task.', NAME_REQUIRED: 'Give the file a name.' } },
     branches: 'Branches', holidays: 'Holidays', workWeek: 'Work week', tax: 'Income tax', insurance: 'Social insurance', company: 'Company',
@@ -420,7 +420,7 @@ const T = {
       note: 'ملاحظة (اختياري)', notePh: 'مثلاً: أُرسلت بالبريد الساعة 3', show: 'عرض', hide: 'إخفاء', last: 'آخرها', banner: 'لديك {n} مهمة مفتوحة', bannerLate: '{n} متأخرة', loadErr: 'قائمة المهام غير جاهزة بعد.',
       status: { todo: 'لم تبدأ', doing: 'جارية', done: 'منجزة', cancelled: 'ملغاة' }, prio: { low: 'منخفضة', normal: 'عادية', high: 'مهمة', urgent: 'عاجلة' },
       general: 'مهام عامة', newFile: 'ملف جديد', editFile: 'تعديل الملف', fileName: 'اسم الملف', fileNamePh: 'مثلاً: Solymar', fileDesc: 'عن ماذا هذا الملف (اختياري)', fileHint: 'الملف يجمع سلسلة مهام (مثلاً كل ما يخص Solymar). يصل إلى 100% عندما تُنجز كل مهامه.', fileNameReq: 'اكتب اسماً للملف.', fileDeleteQ: 'حذف الملف «{name}»؟ ستنتقل مهامه إلى المهام العامة.',
-      addTask: 'إضافة مهمة', taskTitle: 'المهمة', taskDesc: 'التفاصيل (اختياري)', who: 'من ينفذها', whoMany: 'من ينفذها (اختر شخصاً أو أكثر — لكل واحد نسخته)', priority: 'الأولوية', inFile: 'في ملف', addHint: 'يصل الشخص تنبيه 🔔 ويراها في مهامه.', titleReq: 'اكتب المهمة.', whoReq: 'اختر من ينفذها.', move: 'نقل إلى ملف', remove: 'حذف', repeat: '🔁 تتكرر كل يوم', repeatHint: 'تظهر نسخة جديدة لليوم كل يوم لهذا الشخص، حتى تُحذف المهمة.', daily: 'كل يوم', cancelRepeatQ: 'حذف هذه المهمة؟ هذا يوقف تكرارها اليومي أيضاً.',
+      addTask: 'إضافة مهمة', taskTitle: 'المهمة', taskDesc: 'التفاصيل (اختياري)', who: 'من ينفذها', whoMany: 'من ينفذها (اختر شخصاً أو أكثر — لكل واحد نسخته)', priority: 'الأولوية', inFile: 'في ملف', addHint: 'يصل الشخص تنبيه 🔔 ويراها في مهامه.', titleReq: 'اكتب المهمة.', whoReq: 'اختر من ينفذها.', move: 'نقل إلى ملف', remove: 'حذف', repeat: '🔁 تتكرر كل يوم', repeatHint: 'تظهر نسخة جديدة لليوم كل يوم لهذا الشخص، حتى تُحذف المهمة.', daily: 'كل يوم', cancelRepeatQ: 'حذف هذه المهمة؟ هذا يوقف تكرارها اليومي أيضاً.', edit: 'تعديل', editTask: 'تعديل المهمة', editHint: 'يظهر التعديل للشخص فوراً. إذا اخترت شخصاً آخر يصله التنبيه 🔔. وفي المهمة اليومية ينتقل التعديل إلى نسخ الغد أيضاً، وإلغاء علامة «تتكرر» يوقف السلسلة.',
       boardHint: 'تنتقل المهمة: لم تبدأ ← جارية ← منجزة. يضغط الشخص «ابدأ» ثم «تم ✓». «تم» نهائية.', doneOf: 'منجزة', completedOn: 'اكتمل في', avgTime: 'متوسط الوقت للمهمة', totalTime: 'إجمالي الوقت', lateDone: 'أُنجزت متأخرة', startedAt: 'بدأت', allDone: 'كل المنجزة',
       err: { TASK_CLOSED: 'هذه المهمة مغلقة بالفعل.', NOT_YOUR_TASK: 'هذه المهمة ليست لك.', BAD_STATUS: 'لا يمكنك فعل ذلك بهذه المهمة.', TASK_NOT_FOUND: 'المهمة غير موجودة.', NOT_ALLOWED: 'لا يمكنك فعل ذلك.', FILE_NOT_FOUND: 'الملف غير موجود.', EMPLOYEE_REQUIRED: 'اختر من ينفذها.', TITLE_REQUIRED: 'اكتب المهمة.', NAME_REQUIRED: 'اكتب اسماً للملف.' } },
     branches: 'الفروع', holidays: 'العطلات الرسمية', workWeek: 'أسبوع العمل', tax: 'ضريبة الدخل', insurance: 'التأمينات الاجتماعية', company: 'بيانات الشركة',
@@ -10205,6 +10205,23 @@ function TasksPage({ me, data, toast }) {
     setTaskForm({ ...taskForm, title: '', description: '' });
     toast(t.saved);
   }
+  /* v3.83: the same modal edits an open task — CEO / HR any task, a manager the ones they gave (hr_task_update, migration_076) */
+  const openEditForm = (r) => setTaskForm({ id: r.id, orig_employee_id: r.employee_id, title: r.title, description: r.description || '', employee_ids: [r.employee_id], due_date: r.due_date || '', priority: r.priority || 'normal', file_id: r.file_id || '', repeat: r.repeat === 'daily' });
+  async function updateTask() {
+    if (!taskForm.title.trim()) return toast(X.titleReq, 'error');
+    if (!(taskForm.employee_ids || []).length) return toast(X.whoReq, 'error');
+    setBusy(true);
+    const { data: row, error } = await sb.rpc('hr_task_update', { p_id: taskForm.id, p_patch: {
+      title: taskForm.title.trim(), description: taskForm.description || '', employee_id: taskForm.employee_ids[0],
+      due_date: taskForm.due_date || null, priority: taskForm.priority, file_id: taskForm.file_id || null, repeat: taskForm.repeat ? 'daily' : null } });
+    setBusy(false);
+    if (error) return toast(errText(error), 'error');
+    setRows((prev) => prev.map((x) => (x.id === row.id ? row : x)));
+    sb.rpc('hr_files_overview').then(({ data: d }) => setFiles(d || []));
+    setTaskForm(null);
+    toast(t.saved);
+    if (row.repeat === 'daily' || taskForm.repeat) load();   // the series root changed too
+  }
   async function moveTask(r, toFile) {
     const { data: row, error } = await sb.rpc('hr_task_move', { p_id: r.id, p_file: toFile || null });
     if (error) return toast(errText(error), 'error');
@@ -10239,6 +10256,7 @@ function TasksPage({ me, data, toast }) {
           <div data-tour={r.id === firstOpen ? 'tasks-actions' : undefined} className="mt-2 flex flex-wrap gap-1.5">
             {mine && r.status === 'todo' && <Btn size="sm" variant="outline" disabled={busy} onClick={() => setStatus(r, 'doing')}>▶ {X.start}</Btn>}
             {mine && <Btn size="sm" disabled={busy} onClick={() => { setNote(''); setDoneFor(r); }}>{X.done}</Btn>}
+            {canCancel && <Btn size="sm" variant="ghost" disabled={busy} onClick={() => openEditForm(r)}>✎ {X.edit}</Btn>}
             {canCancel && files.length > 0 && <Btn size="sm" variant="ghost" disabled={busy} onClick={() => setMoveFor(r)}>📁 {X.move}</Btn>}
             {canCancel && <Btn size="sm" variant="ghost" className="text-rose-600" disabled={busy} onClick={() => { if (window.confirm(r.repeat === 'daily' ? X.cancelRepeatQ : X.cancelQ)) setStatus(r, 'cancelled'); }}>{X.remove}</Btn>}
           </div>
@@ -10340,16 +10358,17 @@ function TasksPage({ me, data, toast }) {
         )}
       </Modal>
 
-      <Modal open={!!taskForm} onClose={() => setTaskForm(null)} title={'+ ' + X.addTask}
-        footer={<><Btn className="flex-1" disabled={busy} onClick={createTask}>{t.save}</Btn><Btn variant="outline" className="flex-1" onClick={() => setTaskForm(null)}>{t.cancel}</Btn></>}>
+      <Modal open={!!taskForm} onClose={() => setTaskForm(null)} title={taskForm && taskForm.id ? '✎ ' + X.editTask : '+ ' + X.addTask}
+        footer={<><Btn className="flex-1" disabled={busy} onClick={taskForm && taskForm.id ? updateTask : createTask}>{t.save}</Btn><Btn variant="outline" className="flex-1" onClick={() => setTaskForm(null)}>{t.cancel}</Btn></>}>
         {taskForm && (
           <>
             <Field label={X.taskTitle}><Input value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} /></Field>
             <Field label={X.taskDesc}><textarea rows={2} className={inputCls} value={taskForm.description} onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })} /></Field>
-            <Field label={X.whoMany}>
+            <Field label={taskForm.id ? X.who : X.whoMany}>
               <div className="flex flex-wrap gap-1.5">
-                {myEmployees.map((e) => { const on = (taskForm.employee_ids || []).includes(e.id); return (
-                  <button type="button" key={e.id} onClick={() => setTaskForm({ ...taskForm, employee_ids: on ? taskForm.employee_ids.filter((x) => x !== e.id) : [...(taskForm.employee_ids || []), e.id] })}
+                {/* editing: one person (the current one stays listed even if no longer active) */}
+                {(taskForm.id ? [...myEmployees, ...data.employees.filter((e) => e.id === taskForm.orig_employee_id && !myEmployees.includes(e))] : myEmployees).map((e) => { const on = (taskForm.employee_ids || []).includes(e.id); return (
+                  <button type="button" key={e.id} onClick={() => setTaskForm({ ...taskForm, employee_ids: taskForm.id ? [e.id] : on ? taskForm.employee_ids.filter((x) => x !== e.id) : [...(taskForm.employee_ids || []), e.id] })}
                     className={cx('rounded-full border px-3 py-1 text-xs font-semibold', on ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}>{on ? '✓ ' : ''}{empName(e.id)}</button>); })}
               </div>
             </Field>
@@ -10367,7 +10386,7 @@ function TasksPage({ me, data, toast }) {
                 {files.filter((f) => f.status !== 'archived').map((f) => <option key={f.id} value={f.id}>📁 {f.name}</option>)}
               </Select>
             </Field>
-            <p className="text-xs text-slate-500">{X.addHint}</p>
+            <p className="text-xs text-slate-500">{taskForm.id ? X.editHint : X.addHint}</p>
           </>
         )}
       </Modal>
@@ -10541,8 +10560,8 @@ const HV_TOUR_STEPS = [
     en: ['Start, then Done', 'Tap Start when you begin and Done ✓ when you finish — you can add a short note. Done is final: the task closes and the person who gave it sees it at once. Finished and cancelled tasks are kept under "Done & cancelled".'],
     ar: ['ابدأ ثم تم', 'اضغط «ابدأ» عندما تبدأ و«تم ✓» عندما تنتهي، ويمكنك كتابة ملاحظة قصيرة. «تم» نهائية: تُغلق المهمة ويراها من أعطاها فوراً. وتبقى المهام المنجزة والملغاة في «منجزة وملغاة».'] },
   { c: 'tasks', page: 'tasks', target: 'tasks-scope', roles: ['ceo', 'hr', 'manager'],
-    en: ['Files of tasks', 'A file is a series of tasks for one job (e.g. Solymar): add tasks to it, remove ones no longer needed, and watch it fill up to 100%. The file card shows who worked on it, how many each did, the average time per task and who finished late. CEO, HR and managers create files and add tasks; tap several people and each gets their own copy; the person gets a 🔔 and a red number above Tasks. Tick "Repeat every day" for a routine (e.g. the daily task-review meeting): a fresh copy appears each day, marked 🔁, until someone removes it.'],
-    ar: ['ملفات المهام', 'الملف سلسلة مهام لعمل واحد (مثل Solymar): أضف إليه مهاماً واحذف ما لم يعد مطلوباً وتابعه حتى يصل إلى 100%. بطاقة الملف توضح من عمل عليه وكم مهمة أنجز كل شخص ومتوسط الوقت للمهمة ومن تأخر. المدير التنفيذي والموارد البشرية والمديرون ينشئون الملفات ويضيفون المهام، ويمكن اختيار عدة أشخاص فيحصل كل واحد على نسخته؛ يصل الشخص تنبيه 🔔 ورقم أحمر فوق «المهام». علّم «تتكرر كل يوم» للمهام الروتينية (مثل اجتماع مراجعة المهام اليومي): تظهر نسخة جديدة كل يوم بعلامة 🔁 حتى يحذفها أحد.'] },
+    en: ['Files of tasks', 'A file is a series of tasks for one job (e.g. Solymar): add tasks to it, remove ones no longer needed, and watch it fill up to 100%. The file card shows who worked on it, how many each did, the average time per task and who finished late. CEO, HR and managers create files and add tasks; tap several people and each gets their own copy; the person gets a 🔔 and a red number above Tasks. Tick "Repeat every day" for a routine (e.g. the daily task-review meeting): a fresh copy appears each day, marked 🔁, until someone removes it. ✎ Edit on a card changes an open task — what, who, due day, priority, file, repeat: CEO and HR can edit any task, a manager the ones they gave.'],
+    ar: ['ملفات المهام', 'الملف سلسلة مهام لعمل واحد (مثل Solymar): أضف إليه مهاماً واحذف ما لم يعد مطلوباً وتابعه حتى يصل إلى 100%. بطاقة الملف توضح من عمل عليه وكم مهمة أنجز كل شخص ومتوسط الوقت للمهمة ومن تأخر. المدير التنفيذي والموارد البشرية والمديرون ينشئون الملفات ويضيفون المهام، ويمكن اختيار عدة أشخاص فيحصل كل واحد على نسخته؛ يصل الشخص تنبيه 🔔 ورقم أحمر فوق «المهام». علّم «تتكرر كل يوم» للمهام الروتينية (مثل اجتماع مراجعة المهام اليومي): تظهر نسخة جديدة كل يوم بعلامة 🔁 حتى يحذفها أحد. وزر ✎ تعديل على البطاقة يغيّر المهمة المفتوحة: المطلوب ومن ينفذها والموعد والأولوية والملف والتكرار؛ المدير التنفيذي والموارد البشرية يعدّلون أي مهمة، والمدير ما أعطاه هو.'] },
 
   /* ---------- attendance ---------- */
   { c: 'att', page: 'attendance', target: 'att-tabs',
